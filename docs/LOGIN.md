@@ -39,7 +39,22 @@ This suits a family. Before a public release, move to an email service with your
 
 If the secret key is entered by mistake, the build stops and says so.
 
-## 4. Test it
+## 4. Make the invite emails clear
+
+Email invites work without this part, but the email then only says "Confirm your email address" or "Your sign-in link".
+
+1. In Supabase, open **Authentication**, **Emails**, **Templates**.
+2. Open **Confirm sign up**.
+   - Subject: `{{ if .Data.needs_password }}You are invited to Kitchelfy{{ else }}Confirm your Kitchelfy account{{ end }}`
+   - Body: replace everything with the contents of [confirm-signup.html](../supabase/templates/confirm-signup.html). On GitHub, use the copy button above the file.
+   - Save.
+3. Open **Magic link or OTP**. The app only uses this one for inviting people who already have an account.
+   - Subject: `You are invited to Kitchelfy`
+   - Body: replace everything with the contents of [magic-link.html](../supabase/templates/magic-link.html).
+   - Save.
+4. Open **Authentication**, **Sign In / Providers**, **Email**, and set **Email OTP expiration** to `86400`. Links in emails then work for 24 hours instead of 1. The invite itself lasts 7 days: after the link stops working, the person can use **Forgot your password?** to get in.
+
+## 5. Test it
 
 1. Open the app and choose **Create an account**. Use a real email address.
 2. Open the email and press the link. If no email comes, look in spam, then in Supabase under **Authentication**, **Logs**.

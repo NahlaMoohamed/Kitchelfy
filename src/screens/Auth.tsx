@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Field, Form } from '../components/Form.tsx'
+import { APP_NAME } from '../config/app.ts'
 import type { TextKey } from '../i18n/en.ts'
 import { errorText } from '../lib/errors.ts'
+import { savedInvite } from '../lib/invite.ts'
 import { db, linkFailed } from '../lib/supabase.ts'
 import { useSession } from '../session.tsx'
 import { useSettings } from '../settings.tsx'
@@ -31,7 +33,8 @@ export function Login() {
   return (
     <>
       <h1>{t('auth.login')}</h1>
-      {linkFailed && <p className="error">{t('error.linkExpired')}</p>}
+      {savedInvite() && <p>{t('auth.invited')}</p>}
+      {linkFailed && <p className="error">{t('auth.linkExpired')}</p>}
       <Form
         submit="auth.login"
         onSubmit={async (values) => {
@@ -52,8 +55,11 @@ export function Login() {
           required
         />
       </Form>
+      {/* Most people who were invited have no account yet. */}
+      <Link to="/signup" className={savedInvite() ? 'secondary' : undefined}>
+        {t('auth.signup')}
+      </Link>
       <Link to="/forgot">{t('auth.forgot')}</Link>
-      <Link to="/signup">{t('auth.signup')}</Link>
     </>
   )
 }
@@ -157,20 +163,31 @@ export function ForgotPassword() {
 
 export function ChoosePassword() {
   const { t } = useSettings()
-  const { passwordChosen } = useSession()
+  const { isNew, saveProfile, passwordChosen } = useSession()
   return (
     <>
-      <h1>{t('auth.chooseTitle')}</h1>
+      <h1>{isNew ? t('auth.newTitle', { app: APP_NAME }) : t('auth.chooseTitle')}</h1>
+      {isNew && <p>{t('auth.newHelp')}</p>}
       <Form
         submit="common.save"
         onSubmit={async (values) => {
-          const { error } = await db().auth.updateUser({ password: password(values) })
+          if (isNew) {
+            const failed = await saveProfile({ display_name: text(values, 'name') })
+            if (failed) return failed
+          }
+          const { error } = await db().auth.updateUser({
+            password: password(values),
+            data: { needs_password: false },
+          })
           if (error) return errorText(error)
           passwordChosen()
           return null
         }}
       >
-        {newPasswordField('auth.newPassword')}
+        {isNew && (
+          <Field label="auth.name" name="name" autoComplete="given-name" maxLength={80} pattern=".*\S.*" required />
+        )}
+        {newPasswordField(isNew ? 'auth.password' : 'auth.newPassword')}
       </Form>
     </>
   )

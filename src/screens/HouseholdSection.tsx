@@ -6,7 +6,7 @@ import { APP_NAME } from '../config/app.ts'
 import { useHousehold, useHouseholdState } from '../household.tsx'
 import type { TextKey } from '../i18n/en.ts'
 import { errorText } from '../lib/errors.ts'
-import { inviteLink } from '../lib/invite.ts'
+import { inviteByEmail, inviteLink, sendInviteEmail } from '../lib/invite.ts'
 import { removeAllPhotos } from '../lib/photos.ts'
 import { useRefresh } from '../lib/refresh.ts'
 import { db } from '../lib/supabase.ts'
@@ -137,19 +137,20 @@ export function HouseholdSection() {
 interface Invite {
   id: string
   label: string | null
+  email: string | null
   expires_at: string
 }
 
 function Invites({ householdId }: { householdId: string }) {
-  const { t, formatDate } = useSettings()
+  const { t, formatDate, language } = useSettings()
   const [invites, setInvites] = useState<Invite[]>([])
-  const [step, setStep] = useState<'closed' | 'form' | { code: string }>('closed')
+  const [step, setStep] = useState<'closed' | 'email' | 'code' | { sentTo: string } | { code: string }>('closed')
   const [copied, setCopied] = useState(false)
 
   const load = useCallback(async () => {
     const { data } = await db()
       .from('invites')
-      .select('id, label, expires_at')
+      .select('id, label, email, expires_at')
       .is('used_at', null)
       .gt('expires_at', new Date().toISOString())
       .order('created_at')
@@ -165,7 +166,7 @@ function Invites({ householdId }: { householdId: string }) {
   return (
     <>
       {invites.map((invite) => {
-        const name = invite.label ?? t('household.someone')
+        const name = invite.email ?? invite.label ?? t('household.someone')
         return (
           <div className="card" key={invite.id}>
             <div className="row">
@@ -185,17 +186,56 @@ function Invites({ householdId }: { householdId: string }) {
                 }}
               />
             </div>
+            {invite.email && <SendAgain email={invite.email} />}
           </div>
         )
       })}
 
       {step === 'closed' && (
-        <button type="button" className="primary" onClick={() => setStep('form')}>
+        <button type="button" className="primary" onClick={() => setStep('email')}>
           {t('household.invite')}
         </button>
       )}
 
-      {step === 'form' && (
+      {step === 'email' && (
+        <div className="card">
+          <Form
+            submit="household.sendInvite"
+            onSubmit={async (values) => {
+              const email = String(values.get('email')).trim()
+              const failed = await inviteByEmail(householdId, email, language)
+              if (failed) return failed
+              setStep({ sentTo: email })
+              await load()
+              return null
+            }}
+          >
+            <Field label="household.theirEmail" name="email" type="email" autoComplete="off" dir="ltr" required autoFocus />
+          </Form>
+          <button type="button" className="plain" onClick={() => setStep('code')}>
+            {t('household.codeInstead')}
+          </button>
+          <button type="button" className="plain" onClick={() => setStep('closed')}>
+            {t('common.cancel')}
+          </button>
+        </div>
+      )}
+
+      {typeof step === 'object' && 'sentTo' in step && (
+        <div className="card stack" role="status">
+          <h3>{t('household.sentTitle')}</h3>
+          <p dir="ltr" className="sent-to">
+            {step.sentTo}
+          </p>
+          <p>{t('household.sentHelp')}</p>
+          <p className="muted">{t('household.sentSpam')}</p>
+          <button type="button" className="plain" onClick={() => setStep('closed')}>
+            {t('household.done')}
+          </button>
+        </div>
+      )}
+
+      {step === 'code' && (
         <div className="card">
           <Form
             submit="household.makeCode"
@@ -219,11 +259,18 @@ function Invites({ householdId }: { householdId: string }) {
         </div>
       )}
 
-      {typeof step === 'object' && (
+      {typeof step === 'object' && 'code' in step && (
         <div className="card stack">
+          <h3>{t('household.sendTitle')}</h3>
           <p className="code" dir="ltr">
             {step.code}
           </p>
+          <p>{t('household.sendHelp')}</p>
+          <ol className="numbered">
+            <li>{t('household.next.open')}</li>
+            <li>{t('household.next.account')}</li>
+            <li>{t('household.next.join')}</li>
+          </ol>
           <p className="muted">{t('household.codeOnce')}</p>
           {'share' in navigator && (
             <button
@@ -251,5 +298,24 @@ function Invites({ householdId }: { householdId: string }) {
         </div>
       )}
     </>
+  )
+}
+
+function SendAgain({ email }: { email: string }) {
+  const { t, language } = useSettings()
+  const [result, setResult] = useState<TextKey | null>(null)
+  return (
+    <div className="row actions">
+      <button
+        type="button"
+        className="plain"
+        onClick={async () => setResult((await sendInviteEmail(email, language)) ?? 'auth.sentAgain')}
+      >
+        {t('household.sendAgain')}
+      </button>
+      <span role="status" className="muted">
+        {result && t(result)}
+      </span>
+    </div>
   )
 }

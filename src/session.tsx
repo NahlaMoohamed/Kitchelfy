@@ -21,6 +21,8 @@ interface Session {
   birthday: string | null | undefined
   saveBirthday: (birthday: string | null) => Promise<TextKey | null>
   choosingPassword: boolean
+  /** True until someone who was invited by email has chosen a name and password. */
+  isNew: boolean
   passwordChosen: () => void
 }
 
@@ -48,6 +50,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  const isNew = user?.user_metadata.needs_password === true
   const userId = user?.id
   useEffect(() => {
     if (!userId) return
@@ -105,7 +108,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         saveProfile,
         birthday,
         saveBirthday,
-        choosingPassword,
+        choosingPassword: choosingPassword || isNew,
+        isNew,
         passwordChosen: () => setChoosingPassword(false),
       }}
     >
