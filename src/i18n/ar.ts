@@ -157,10 +157,8 @@ export const ar: Record<TextKey, string> = {
   'category.spices_sauces': 'توابل وصلصات',
   'category.baking': 'مستلزمات الخبز',
   'category.other': 'أخرى',
-<<<<<<< HEAD
   'error.emailSender': 'تعذّر إرسال البريد الإلكتروني. يجب التحقق من إعدادات مُرسل البريد في Supabase.',
   'error.settings': 'تعذّر على التطبيق الوصول إلى قاعدة بياناته. يجب التحقق من إعدادات Supabase.',
-=======
   'pantry.search': 'بحث',
   'pantry.filter': 'تصفية حسب المكان',
   'pantry.all': 'الكل',
@@ -176,5 +174,4 @@ export const ar: Record<TextKey, string> = {
   'item.quantityHelp': 'غيّر الكمية عند استخدام جزء منها. يحتفظ سجل الشراء بالكمية الأولى.',
   'item.delete': 'حذف، أُضيف بالخطأ',
   'item.deleteAsk': 'سيؤدي هذا إلى إزالة {name} وسعره من سجلاتك. إذا استخدمته أو تخلصت منه، فارجع وحدد ذلك بدلًا من الحذف.',
->>>>>>> 272c573 (Add editing, search, location filter, used and wasted)
 }
