@@ -24,18 +24,18 @@ This suits a family. Before a public release, move to an email service with your
 ## 2. Tell Supabase where the app is
 
 1. Open **Authentication**, **URL Configuration**.
-2. Site URL: your app's address, such as `https://your-name.pages.dev`.
-3. Redirect URLs: add `https://your-name.pages.dev/**`. To make email links work on preview addresses too, also add `https://*.your-name.pages.dev/**`.
+2. Site URL: your app's address, which ends in `workers.dev`.
+3. Redirect URLs: add the same address followed by `/**`.
 4. Open **Authentication**, **Sign In / Providers**, **Email**. Keep **Confirm email** on, and set the minimum password length to 8.
 
 ## 3. Connect the app to Supabase
 
 1. In Supabase, open **Project Settings**, **API Keys**, and copy the **publishable** key, which starts with `sb_publishable_`. Don't copy the secret key.
 2. Copy the project URL, which looks like `https://abcdefgh.supabase.co`. It is under **Project Settings**, **Data API**, or behind the **Connect** button.
-3. In Cloudflare, open **Workers & Pages**, your project, **Settings**, and add these variables for both **Production** and **Preview**:
+3. In Cloudflare, open **Workers & Pages**, your project, **Settings**, **Build**, and add these build variables:
    - `VITE_SUPABASE_URL`: the project URL
    - `VITE_SUPABASE_PUBLISHABLE_KEY`: the publishable key
-4. Merge the pull request. Cloudflare reads the variables when it builds, so if you add them after merging, open **Deployments** and retry the latest one.
+4. Cloudflare reads them when it builds, so they take effect at the next build.
 
 If the secret key is entered by mistake, the build stops and says so.
 
