@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { BackLink } from '../components/BackLink.tsx'
 import { Form } from '../components/Form.tsx'
 import { ItemFields } from '../components/ItemFields.tsx'
@@ -10,9 +10,10 @@ export function AddItem() {
   const { t } = useSettings()
   const household = useHousehold()
   const navigate = useNavigate()
+  const { state } = useLocation()
   return (
     <>
-      <BackLink to="/pantry" />
+      <BackLink to={(state as { back?: string } | null)?.back ?? '/pantry'} />
       <h1>{t('item.add')}</h1>
       <Form
         submit="item.save"
