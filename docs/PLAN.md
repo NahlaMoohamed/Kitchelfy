@@ -81,7 +81,7 @@ The test makes two pretend households and has one attack the other in every tabl
 Each step is one pull request, with its own instructions for testing in the browser.
 
 1. **Plan and database** (this one).
-2. **App shell and hosting**: the name config file, colors, light and dark, English and Arabic, bottom bar, installable app, automatic checks, and Cloudflare Pages setup.
+2. **App shell and hosting**: the name config file, colors, light and dark, English and Arabic, bottom bar, installable app, automatic checks, and Cloudflare setup.
 3. **Login**: sign up, log in, reset password, sign out, language and appearance. It uses a password, not emailed links, because on iPhone a link opens in Safari and not in the installed app.
 4. **Household**: create, invite, join, remove, leave, hand over, delete account.
 5. **Locations**: add, rename, delete.
@@ -93,4 +93,4 @@ Lists refresh when the app is opened or returned to, so two phones stay in step 
 
 ## Keys
 
-The app needs the Supabase project URL and the *publishable* key. Both are safe in a browser because row-level security does the protecting. You will enter them in Cloudflare Pages in step 3. The secret key and the database password are never needed, so never paste them anywhere.
+The app needs the Supabase project URL and the *publishable* key. Both are safe in a browser because row-level security does the protecting. You will enter them in Cloudflare in step 3. The secret key and the database password are never needed, so never paste them anywhere.

@@ -2,22 +2,25 @@
 
 ## Put the app online
 
-Do this once, after the app shell pull request is merged. Cloudflare Pages is free for this.
+Do this once. Cloudflare is free for this. Its settings for the app are in `wrangler.jsonc`, so that file must be on `main` first.
 
-1. Sign in at [dash.cloudflare.com](https://dash.cloudflare.com) and open **Workers & Pages**.
-2. Choose **Create application**. At the bottom of the page, follow the link to **Pages**, then choose **Import an existing Git repository**. Don't choose a Worker.
-3. Connect GitHub, allow access to the Kitchelfy repository only, select it, and press **Begin setup**.
-4. Fill in:
-   - Project name: this becomes the address, such as `your-name.pages.dev`. It can't easily be changed later.
-   - Production branch: `main`
+1. Sign in at [dash.cloudflare.com](https://dash.cloudflare.com), open **Workers & Pages**, and choose **Create application**.
+2. Connect GitHub and select the Kitchelfy repository itself, from the list of your repositories. Don't paste its address, because Cloudflare may then not follow new changes.
+3. Fill in:
+   - Project name: `kitchelfy`, exactly as in `wrangler.jsonc`
    - Build command: `npm run build`
-   - Build output directory: `dist`
-   - Environment variable: `NODE_VERSION` with the value `22`
-5. Press **Save and Deploy**, and open the address when it finishes.
+   - Deploy command: `npx wrangler deploy`
+   - Preview command: leave as it is
+   - Enable preview builds: off
+   - Protect with Cloudflare Access: off. When on, your family would have to pass a Cloudflare login first.
+4. Open **Advanced settings** and add two build variables, described in [LOGIN.md](LOGIN.md):
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`
+5. Press **Deploy**. The app's address ends in `workers.dev`.
 
-After this, every merge to `main` updates the app. Every pull request also gets its own preview address, posted on the pull request, so you can try a change before merging it.
+After this, every merge to `main` updates the app. GitHub shows a Cloudflare check on each merge.
 
-No Supabase settings are needed yet. They come with the login step.
+To change a build variable later, open the project's **Settings**, then **Build**. The **Variables & Secrets** section elsewhere in Settings is for something else and has no effect on this app.
 
 ## Test the app shell
 

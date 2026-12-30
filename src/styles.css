@@ -212,7 +212,7 @@ form {
 }
 
 .plain,
-main > a {
+main > a:not(.card) {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -237,6 +237,38 @@ main > a {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+a.card {
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* A back or forward arrow drawn with borders, so it can mirror in Arabic. */
+.chevron {
+  width: 9px;
+  height: 9px;
+  border-block-start: 2px solid var(--muted);
+  border-inline-end: 2px solid var(--muted);
+  transform: rotate(45deg);
+}
+
+:root[dir='rtl'] .chevron {
+  transform: rotate(-45deg);
+}
+
+.back {
+  gap: 8px;
+}
+
+.back .chevron {
+  transform: rotate(-135deg);
+  border-color: currentColor;
+}
+
+:root[dir='rtl'] .back .chevron {
+  transform: rotate(135deg);
 }
 
 .actions {

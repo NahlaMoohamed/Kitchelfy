@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { Field, Form } from '../components/Form.tsx'
 import { APP_NAME } from '../config/app.ts'
@@ -71,6 +72,11 @@ export function HouseholdSection() {
           )}
         </div>
       )}
+
+      <Link to="/locations" className="card row">
+        {t('locations.title')}
+        <span className="chevron" aria-hidden="true" />
+      </Link>
 
       {household.members.map((member) => {
         const name = member.name || t('household.someone')

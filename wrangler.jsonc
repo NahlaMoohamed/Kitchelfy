@@ -1,0 +1,11 @@
+{
+  // Hosting settings for Cloudflare. The name must match the project's name in
+  // the Cloudflare dashboard, and is part of the app's web address.
+  "name": "kitchelfy",
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    "directory": "./dist",
+    // Addresses such as /pantry open the app instead of "not found".
+    "not_found_handling": "single-page-application"
+  }
+}
