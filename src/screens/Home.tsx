@@ -1,9 +1,12 @@
 import { Link } from 'react-router'
 import { ItemList } from '../components/ItemList.tsx'
+import { RecipeList } from '../components/RecipeList.tsx'
 import type { TextKey } from '../i18n/en.ts'
 import { isBirthday } from '../lib/birthday.ts'
 import { freshness } from '../lib/expiry.ts'
 import { listItems } from '../lib/pantry.ts'
+import { listRecipes } from '../lib/recipes.ts'
+import { suggest } from '../lib/suggest.ts'
 import { useList } from '../lib/useList.ts'
 import { useSession } from '../session.tsx'
 import { useSettings } from '../settings.tsx'
@@ -21,6 +24,9 @@ export function Home() {
   const { rows: items, error, reload } = useList(listItems)
   // Expired items stay here too, until someone marks them used or thrown away.
   const soon = items?.filter((item) => freshness(item.expiry_date) !== 'fine')
+  // An extra: if it can't load, Home simply leaves it out.
+  const { rows: recipes, reload: reloadRecipes } = useList(listRecipes)
+  const tonight = items && recipes && suggest(recipes, items).slice(0, 1)
 
   return (
     <>
@@ -40,6 +46,12 @@ export function Home() {
       {!items && !error && <p className="empty">{t('common.loading')}</p>}
       {soon?.length === 0 && <p className="empty">{t('home.nothingSoon')}</p>}
       {soon && <ItemList items={soon} reload={reload} />}
+      {tonight && tonight.length > 0 && (
+        <>
+          <h2>{t('home.cookTonight')}</h2>
+          <RecipeList recipes={tonight} items={items} reload={reloadRecipes} />
+        </>
+      )}
     </>
   )
 }
