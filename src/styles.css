@@ -515,3 +515,24 @@ dialog p {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.logged-in {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.logged-in::before {
+  content: '✓';
+  margin-inline-end: 6px;
+}
+
+.details dt {
+  margin-block-start: 12px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
