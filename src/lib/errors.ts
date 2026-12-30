@@ -1,0 +1,24 @@
+import type { TextKey } from '../i18n/en.ts'
+
+const known: Record<string, TextKey> = {
+  invalid_credentials: 'error.credentials',
+  email_not_confirmed: 'error.notConfirmed',
+  user_already_exists: 'error.accountExists',
+  email_exists: 'error.accountExists',
+  weak_password: 'error.weakPassword',
+  same_password: 'error.samePassword',
+  email_address_invalid: 'error.badEmail',
+  validation_failed: 'error.badEmail',
+  over_email_send_rate_limit: 'error.tooMany',
+  over_request_rate_limit: 'error.tooMany',
+  otp_expired: 'error.linkExpired',
+}
+
+// Turns an error from Supabase into a text the person can act on.
+export function errorText(error: { code?: string; name?: string; message?: string }): TextKey {
+  const text = known[error.code ?? '']
+  if (text) return text
+  const offline =
+    error.name === 'AuthRetryableFetchError' || /failed to fetch|load failed|networkerror/i.test(error.message ?? '')
+  return offline ? 'error.connection' : 'error.unknown'
+}
