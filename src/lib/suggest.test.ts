@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { Item, Unit } from './pantry.ts'
 import type { RecipeUnit } from './recipes.ts'
-import { convert, matchRecipe, stockOf, suggest, suggestCakes } from './suggest.ts'
+import { convert, matchRecipe, planUse, stockOf, suggest, suggestCakes } from './suggest.ts'
 
 const day = '2026-12-30'
 const item = (name: string, quantity: number, unit: Unit, expiry_date: string | null = null): Item => ({
@@ -69,4 +69,24 @@ test('birthday cakes are the own ones first, without a second copy of a saved on
     suggestCakes(recipes, builtIn, [item('Egg', 6, 'piece')], day).map(({ title }) => title)
   expect(titles([own('Soup', false)])).toEqual(['Basbousa', 'Chocolate', 'Lemon'])
   expect(titles([own('Carrot', true), own('chocolate', true)])).toEqual(['Carrot', 'chocolate', 'Basbousa'])
+})
+
+test('cooking takes from the pantry what the recipe needs', () => {
+  const plan = (ingredients: ReturnType<typeof need>[], ...items: Item[]) => {
+    const { uses, missing } = planUse(ingredients, items, day)
+    return [...uses.map(({ item: { id }, used }) => `${id} ${used}`), ...missing.map((name) => `no ${name}`)]
+  }
+  expect(plan([need('Rice', 100, 'g'), need('Milk', 1, 'cup')], item('Rice', 1, 'kg'), item('Milk', 1, 'l'))).toEqual([
+    'Rice1kg 0.1', 'Milk1l 0.24',
+  ])
+  // The first pack is finished before the next one is opened.
+  expect(plan([need('Rice', 1.2, 'kg')], item('Rice', 500, 'g', day), item('Rice', 2, 'kg'))).toEqual(['Rice500g 500', 'Rice2kg 0.7'])
+  expect(plan([need('Rice', 3, 'kg')], item('Rice', 1, 'kg'))).toEqual(['Rice1kg 1'])
+  // Named twice in the recipe, for example for the cake and for the syrup.
+  expect(plan([need('Sugar', 100, 'g'), need('Sugar', 50, 'g')], item('Sugar', 1, 'kg'))).toEqual(['Sugar1kg 0.15'])
+  // Units that can't be compared are asked about, but only when they are needed.
+  expect(plan([need('Milk', 1, 'cup')], item('Milk', 1, 'pack'))).toEqual(['Milk1pack null'])
+  expect(plan([need('Milk', 1, 'cup')], item('Milk', 1, 'pack'), item('Milk', 1, 'l'))).toEqual(['Milk1l 0.24'])
+  expect(plan([need('Salt', null, 'to_taste')], item('Salt', 1, 'kg'))).toEqual(['Salt1kg null'])
+  expect(plan([need('Salt', null, 'to_taste'), need('Water', 1, 'l'), need('Egg', 2, 'piece')], item('Egg', 6, 'piece', '2026-12-29'))).toEqual(['no Egg'])
 })

@@ -44,6 +44,11 @@ export function Recipe() {
               {t('cook.start')}
             </Link>
           )}
+          {recipe.ingredients.length > 0 && (
+            <Link to={`/recipes/${id}/cooked`} className="secondary">
+              {t('cooked.title')}
+            </Link>
+          )}
           {recipe.source_url && (
             <a className="secondary" href={recipe.source_url} target="_blank" rel="noreferrer">
               {t(`recipe.watch.${recipe.source_platform ?? 'other'}`)}

@@ -46,10 +46,44 @@ function sameName(ingredient: Ingredient, items: Item[], day: string): Item[] {
   )
 }
 
-/** Everything at home that the recipe uses. */
-export function itemsFor(ingredients: Ingredient[], items: Item[], day = today()): Item[] {
-  const used = new Set(ingredients.flatMap((ingredient) => sameName(ingredient, items, day)))
-  return items.filter((item) => used.has(item))
+/** An item that a recipe used. The amount is in the item's own unit, or null when it can't be worked out. */
+export interface Use<I extends Ingredient = Ingredient> {
+  item: Item
+  used: number | null
+  ingredient: I
+}
+
+const rounded = (quantity: number) => Math.round(quantity * 1000) / 1000
+
+/** What cooking the recipe takes from the pantry, the soonest to expire first, and what isn't there. */
+export function planUse<I extends Ingredient>(ingredients: I[], items: Item[], day = today()) {
+  const uses = new Map<string, Use<I>>()
+  const missing: string[] = []
+  for (const ingredient of ingredients) {
+    if (isWater(ingredient)) continue
+    const found = sameName(ingredient, items, day)
+    const measured = ingredient.unit !== 'to_taste' && ingredient.quantity !== null
+    if (found.length === 0 && measured) missing.push(ingredient.name)
+    let needed = measured ? ingredient.quantity! : 0
+    const unclear: Item[] = []
+    for (const item of found) {
+      const wanted = measured ? convert(needed, ingredient.unit, item.unit) : null
+      if (wanted === null) {
+        unclear.push(item)
+        continue
+      }
+      // The recipe may name the same thing twice.
+      const before = uses.get(item.id)?.used ?? 0
+      const taken = rounded(Math.min(wanted, item.quantity - before))
+      if (taken <= 0) continue
+      uses.set(item.id, { item, ingredient, used: rounded(before + taken) })
+      needed -= convert(taken, item.unit, ingredient.unit)!
+    }
+    // Only asks about the others when the rest wasn't enough.
+    if (!measured || needed > 0.001)
+      for (const item of unclear) if (!uses.has(item.id)) uses.set(item.id, { item, ingredient, used: null })
+  }
+  return { uses: [...uses.values()], missing }
 }
 
 /** Whether there is enough at home. "check" means the units can't be compared. */

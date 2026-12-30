@@ -240,6 +240,10 @@ begin
           format('select public.leave_household(%L, true)', house_a)),
         (bob, 'add an item to household A through the app function', '42501',
           format('select public.add_pantry_item(%L, %L, %L, 1, %L)', house_a, 'x', 'other', 'l')),
+        (bob, 'use items of household A by cooking', 'P0001',
+          format('select public.use_pantry_items(%L)', jsonb_build_array(jsonb_build_object('id', item_a, 'quantity', 1)))),
+        (bob, 'undo cooking in household A', 'P0001',
+          format('select public.use_pantry_items(%L, true)', jsonb_build_array(jsonb_build_object('id', item_a, 'quantity', 1)))),
         (bob, 'import items into household A', '42501',
           format('select public.import_pantry_items(%L, %L)', house_a, '[{"name": "x", "quantity": 1, "unit": "g"}]')),
         (bob, 'add a location to household A by importing', '42501',
@@ -362,6 +366,25 @@ begin
       where r.id = recipe_a and r.title = 'Better soup';
     results := results || format('%s|a member can replace a recipe with its ingredients and steps|',
                                  case when n = 4 then 'PASS' else 'FAIL' end);
+
+    declare
+      flour uuid := public.add_pantry_item(house_a, 'Flour', 'baking', 1, 'kg');
+      egg uuid := public.add_pantry_item(house_a, 'Egg', 'dairy_eggs', 2, 'piece');
+      used jsonb := jsonb_build_array(jsonb_build_object('id', flour, 'quantity', 0.25),
+                                      jsonb_build_object('id', egg, 'quantity', 2));
+      after_use text;
+      after_undo text;
+    begin
+      perform public.use_pantry_items(used);
+      select string_agg(quantity::float || status, ' ' order by quantity) into after_use
+        from public.pantry_items where id in (flour, egg);
+      perform public.use_pantry_items(used, true);
+      select string_agg(quantity::float || status, ' ' order by quantity) into after_undo
+        from public.pantry_items where id in (flour, egg);
+      results := results || format('%s|cooking takes amounts off the pantry, and undo brings them back|%s, %s',
+        case when after_use = '0.75active 2used' and after_undo = '1active 2active' then 'PASS' else 'FAIL' end,
+        after_use, after_undo);
+    end;
 
     perform public.import_pantry_items(house_a, '[
       {"name": "milk", "quantity": 2, "unit": "l", "location": "FRIDGE"},

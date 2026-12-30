@@ -9,7 +9,7 @@ import { Account } from './screens/Account.tsx'
 import { ChoosePassword, ForgotPassword, Login, SignUp } from './screens/Auth.tsx'
 import { AddItem } from './screens/AddItem.tsx'
 import { Cake } from './screens/Cake.tsx'
-import { Cook } from './screens/Cook.tsx'
+import { Cook, Cooked } from './screens/Cook.tsx'
 import { EditItem } from './screens/EditItem.tsx'
 import { Home } from './screens/Home.tsx'
 import { Import } from './screens/Import.tsx'
@@ -107,6 +107,7 @@ function SignedIn() {
               <Route path="/recipes/:id" element={<Recipe />} />
               <Route path="/recipes/:id/edit" element={<EditRecipe />} />
               <Route path="/recipes/:id/cook" element={<Cook />} />
+              <Route path="/recipes/:id/cooked" element={<Cooked />} />
               <Route path="/cakes/:id" element={<Cake />} />
               <Route path="/spending" element={<Spending />} />
               <Route path="/locations" element={<Locations />} />

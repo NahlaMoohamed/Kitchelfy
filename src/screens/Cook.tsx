@@ -1,12 +1,9 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import { BackLink } from '../components/BackLink.tsx'
+import { CookedForm } from '../components/CookedForm.tsx'
 import { Ingredients } from '../components/Ingredients.tsx'
-import { ItemList } from '../components/ItemList.tsx'
-import { listItems } from '../lib/pantry.ts'
 import type { Recipe } from '../lib/recipes.ts'
-import { itemsFor } from '../lib/suggest.ts'
-import { useList } from '../lib/useList.ts'
 import { useRecipe } from '../lib/useRecipe.tsx'
 import { useSettings } from '../settings.tsx'
 import { useTimers } from '../timers.tsx'
@@ -118,18 +115,32 @@ function Step({ recipe, number }: { recipe: Recipe; number: number }) {
   )
 }
 
-/** The end: offers to mark what was used up, but changes nothing by itself. */
+/** The end: offers to take what was used off the pantry, but changes nothing by itself. */
 function Done({ recipe }: { recipe: Recipe }) {
   const { t } = useSettings()
-  const { rows: items, reload } = useList(listItems)
-  const used = items && itemsFor(recipe.ingredients, items)
   return (
     <>
       <h1>{t('cook.done')}</h1>
-      {used && (
+      <CookedForm recipe={recipe} />
+    </>
+  )
+}
+
+/** The same, for someone who didn't use the step-by-step view. */
+export function Cooked() {
+  const { t } = useSettings()
+  const { id, recipe, message } = useRecipe()
+  return (
+    <>
+      <BackLink to={`/recipes/${id}`} />
+      {message}
+      {recipe && (
         <>
-          {used.length > 0 && <p>{t('cook.usedUp')}</p>}
-          <ItemList items={used} reload={reload} />
+          <p className="muted">
+            <bdi>{recipe.title}</bdi>
+          </p>
+          <h1>{t('cooked.title')}</h1>
+          <CookedForm recipe={recipe} />
         </>
       )}
     </>
