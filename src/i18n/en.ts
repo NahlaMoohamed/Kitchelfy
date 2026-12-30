@@ -215,6 +215,21 @@ export const en = {
   'recipe.changePhoto': 'Change photo',
   'recipe.removePhoto': 'Remove photo',
   'recipe.badPhoto': 'This file could not be opened as a photo. Choose another one.',
+  'home.cookTonight': 'Cook tonight',
+  'recipe.show': 'Show',
+  'recipe.tab.suggested': 'Suggested',
+  'recipe.tab.all': 'All',
+  'recipe.tab.favorites': 'Favorites',
+  'recipe.noSuggestions': 'No recipe uses what is in your pantry yet. Choose All to see every recipe.',
+  'recipe.noFavorites': 'No favorites yet. Tap the heart on a recipe.',
+  'recipe.favorite': 'Favorite: {name}',
+  'recipe.allInStock': 'All in stock',
+  'recipe.missing': 'Missing: {names}',
+  'recipe.short': 'Not enough: {names}',
+  'recipe.check': 'Check the amount: {names}',
+  'recipe.isMissing': 'Missing',
+  'recipe.isShort': 'Not enough',
+  'recipe.isCheck': 'Check the amount',
 }
 
 export type TextKey = keyof typeof en

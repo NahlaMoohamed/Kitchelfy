@@ -14,6 +14,9 @@ export interface RecipeSummary {
   id: string
   title: string
   time_minutes: number | null
+  ingredients: { name: string; quantity: number | null; unit: RecipeUnit }[]
+  /** One row when this person marked it, otherwise none. Other people's are not visible. */
+  favorites: { user_id: string }[]
 }
 
 export interface Recipe extends RecipeSummary {
@@ -28,7 +31,11 @@ export interface Recipe extends RecipeSummary {
 export const listRecipes = () =>
   db()
     .from('recipes')
-    .select('id, title, time_minutes')
+    .select(
+      'id, title, time_minutes, ingredients:recipe_ingredients(name, quantity, unit), ' +
+        'favorites:recipe_favorites(user_id)',
+    )
+    .order('position', { referencedTable: 'ingredients' })
     .order('created_at', { ascending: false })
     .overrideTypes<RecipeSummary[], { merge: false }>()
 
@@ -38,7 +45,7 @@ export const getRecipe = (id: string) =>
     .select(
       'id, title, photo_path, time_minutes, servings, source_url, source_platform, ' +
         'ingredients:recipe_ingredients(id, name, quantity, unit), ' +
-        'steps:recipe_steps(id, instruction, timer_seconds)',
+        'steps:recipe_steps(id, instruction, timer_seconds), favorites:recipe_favorites(user_id)',
     )
     .eq('id', id)
     .order('position', { referencedTable: 'ingredients' })
@@ -146,6 +153,20 @@ export async function savePhoto(
   const unused = error ? path : oldPath
   if (unused) await removePhoto(unused)
   return error && errorText(error)
+}
+
+export async function setFavorite(
+  householdId: string,
+  userId: string,
+  recipeId: string,
+  favorite: boolean,
+): Promise<TextKey | null> {
+  const table = db().from('recipe_favorites')
+  const { error } = await (favorite
+    ? table.insert({ household_id: householdId, user_id: userId, recipe_id: recipeId })
+    : table.delete().eq('user_id', userId).eq('recipe_id', recipeId))
+  // Already marked, for example on this person's other phone.
+  return error && error.code !== '23505' ? errorText(error) : null
 }
 
 export async function deleteRecipe({ id, photo_path }: Recipe): Promise<TextKey | null> {
