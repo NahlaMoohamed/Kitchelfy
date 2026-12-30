@@ -240,6 +240,11 @@ begin
           format('select public.leave_household(%L, true)', house_a)),
         (bob, 'add an item to household A through the app function', '42501',
           format('select public.add_pantry_item(%L, %L, %L, 1, %L)', house_a, 'x', 'other', 'l')),
+        (bob, 'import items into household A', '42501',
+          format('select public.import_pantry_items(%L, %L)', house_a, '[{"name": "x", "quantity": 1, "unit": "g"}]')),
+        (bob, 'add a location to household A by importing', '42501',
+          format('select public.import_pantry_items(%L, %L)', house_a,
+                 '[{"name": "x", "quantity": 1, "unit": "g", "location": "Fridge"}]')),
         (bob, 'edit an item of household A through the app function', 'P0001',
           format('select public.update_pantry_item(%L, %L, %L, 1, %L)', item_a, 'x', 'other', 'l')),
         (bob, 'delete an item of household A through the app function', 'P0001',
@@ -357,6 +362,16 @@ begin
       where r.id = recipe_a and r.title = 'Better soup';
     results := results || format('%s|a member can replace a recipe with its ingredients and steps|',
                                  case when n = 4 then 'PASS' else 'FAIL' end);
+
+    perform public.import_pantry_items(house_a, '[
+      {"name": "milk", "quantity": 2, "unit": "l", "location": "FRIDGE"},
+      {"name": "Beans", "quantity": 3, "unit": "pack", "location": "Garage"}]');
+    select count(*) into n from public.pantry_items i
+      join public.products p on p.id = i.product_id join public.locations l on l.id = i.location_id
+      where i.household_id = house_a and i.purchase_line_id is null
+        and (p.name, p.category::text, l.name) in (('Milk', 'dairy_eggs', 'Fridge'), ('Beans', 'other', 'Garage'));
+    results := results || format('%s|a member can import items, and known names and locations are reused|',
+                                 case when n = 2 then 'PASS' else 'FAIL' end);
 
     select count(*) into n from storage.objects where name = house_a || '/soup.jpg';
     results := results || format('%s|a member can see the household''s recipe photos|',
