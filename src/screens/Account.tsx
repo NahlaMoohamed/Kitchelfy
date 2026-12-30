@@ -1,17 +1,32 @@
 import { useState } from 'react'
+import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { Field, Form } from '../components/Form.tsx'
 import { LanguageSelect } from '../components/LanguageSelect.tsx'
+import { useHouseholdState } from '../household.tsx'
 import type { TextKey } from '../i18n/en.ts'
 import { errorText } from '../lib/errors.ts'
 import { db } from '../lib/supabase.ts'
 import { useSession } from '../session.tsx'
 import { useSettings, type Theme } from '../settings.tsx'
+import { HouseholdSection } from './HouseholdSection.tsx'
 
 export function Account() {
   const { theme, setTheme, t } = useSettings()
   const { user, profile, saveProfile } = useSession()
+  const { household, refresh } = useHouseholdState()
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<TextKey | null>(null)
+
+  const alone = household?.members.length === 1
+  const mustHandOver =
+    !alone && household?.members.some((member) => member.id === user?.id && member.isOwner)
+
+  async function deleteAccount() {
+    const { error: failed } = await db().rpc('delete_my_account')
+    if (failed) return errorText(failed)
+    await db().auth.signOut({ scope: 'local' })
+    return null
+  }
 
   return (
     <>
@@ -56,6 +71,8 @@ export function Account() {
         </div>
       )}
 
+      {household && <HouseholdSection />}
+
       <h2>{t('settings.title')}</h2>
       <div className="card setting">
         <span aria-hidden="true">{t('settings.language')}</span>
@@ -92,6 +109,20 @@ export function Account() {
       >
         {t('account.signOut')}
       </button>
+      <ConfirmButton
+        label="account.delete"
+        question={t(
+          !household
+            ? 'account.deleteAloneAsk'
+            : alone
+              ? 'account.deleteLastAsk'
+              : mustHandOver
+                ? 'household.ownerMustHandOver'
+                : 'account.deleteAsk',
+        )}
+        onOpen={refresh}
+        onConfirm={mustHandOver ? undefined : deleteAccount}
+      />
     </>
   )
 }
