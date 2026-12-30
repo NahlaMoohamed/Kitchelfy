@@ -62,6 +62,10 @@ begin
 
     insert into public.birthdays (user_id, birthday) values (ann, '1990-05-17');
 
+    insert into storage.objects (bucket_id, name) values ('recipe-photos', house_a || '/soup.jpg');
+    -- Lets this test try deleting files, as Supabase's own storage service does.
+    perform set_config('storage.allow_delete_query', 'true', true);
+
     perform set_config('request.jwt.claims', json_build_object('sub', amal, 'role', 'authenticated')::text, true);
     perform public.redeem_invite(amal_code);
 
@@ -231,6 +235,16 @@ begin
           format('select public.save_recipe(%L, %L, %L, %L, %L)', house_b, recipe_a, 'x', '[]', '[]')),
         (bob, 'delete a recipe of household A', '42501',
           format('delete from public.recipes where id = %L', recipe_a)),
+        (bob, 'see a photo of household A', '42501',
+          format('select 1 from storage.objects where name = %L', house_a || '/soup.jpg')),
+        (bob, 'add a photo to household A', '42501',
+          format('insert into storage.objects (bucket_id, name) values (%L, %L)', 'recipe-photos', house_a || '/x.jpg')),
+        (bob, 'replace a photo of household A', '42501',
+          format('update storage.objects set metadata = %L where name = %L', '{}', house_a || '/soup.jpg')),
+        (bob, 'delete a photo of household A', '42501',
+          format('delete from storage.objects where name = %L', house_a || '/soup.jpg')),
+        (cora, 'see any recipe photo', '42501',
+          format('select 1 from storage.objects where bucket_id = %L', 'recipe-photos')),
         (bob, 'join a second household', 'P0001',
           format('select public.redeem_invite(%L)', open_code)),
         (ann, 'read invite code hashes', '42501',
@@ -313,6 +327,10 @@ begin
       where r.id = recipe_a and r.title = 'Better soup';
     results := results || format('%s|a member can replace a recipe with its ingredients and steps|',
                                  case when n = 4 then 'PASS' else 'FAIL' end);
+
+    select count(*) into n from storage.objects where name = house_a || '/soup.jpg';
+    results := results || format('%s|a member can see the household''s recipe photos|',
+                                 case when n = 1 then 'PASS' else 'FAIL' end);
 
     perform public.delete_pantry_item(
       public.add_pantry_item(house_a, 'Mistake', 'other', 1, 'pack', null, null, 99, null, current_date));

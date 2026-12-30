@@ -213,4 +213,8 @@ export const ar: Record<TextKey, string> = {
   'recipe.badLink': 'الرابط غير صحيح. انسخه مرة أخرى أو اتركه فارغًا.',
   'recipe.needsName': 'يوجد مكوّن له كمية بدون اسم.',
   'recipe.badQuantity': 'يحتاج كل مكوّن إلى كمية أكبر من صفر، مثل 1 أو 0.5. أو اختر «حسب الذوق».',
+  'recipe.addPhoto': 'أضف صورة للطبق',
+  'recipe.changePhoto': 'تغيير الصورة',
+  'recipe.removePhoto': 'إزالة الصورة',
+  'recipe.badPhoto': 'تعذّر فتح هذا الملف كصورة. اختر صورة أخرى.',
 }

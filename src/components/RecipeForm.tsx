@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useHousehold } from '../household.tsx'
 import type { TextKey } from '../i18n/en.ts'
@@ -6,6 +6,7 @@ import { listProducts } from '../lib/pantry.ts'
 import {
   RECIPE_UNITS,
   readRecipe,
+  savePhoto,
   saveRecipe,
   type IngredientInput,
   type Recipe,
@@ -15,6 +16,7 @@ import {
 import { useList } from '../lib/useList.ts'
 import { useSettings } from '../settings.tsx'
 import { Field, Form } from './Form.tsx'
+import { PhotoField, type Photo } from './PhotoField.tsx'
 
 // Rows need a key that stays with them when they move.
 let lastKey = 0
@@ -43,6 +45,9 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const household = useHousehold()
   const navigate = useNavigate()
   const { rows: products } = useList(listProducts)
+  const [photo, setPhoto] = useState<Photo>(recipe?.photo_path ?? null)
+  // Kept after the first save, so trying again after a failed photo doesn't add the recipe twice.
+  const savedId = useRef(recipe?.id ?? null)
   const ingredients = useRows<IngredientInput>(
     recipe?.ingredients.map(({ name, quantity, unit }) => ({ name, quantity: String(quantity ?? ''), unit })) ?? [
       emptyIngredient,
@@ -57,14 +62,22 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
   async function save(values: FormData): Promise<TextKey | null> {
     const read = readRecipe(values, ingredients.rows, steps.rows)
     if (typeof read === 'string') return read
-    const saved = await saveRecipe(household.id, recipe?.id ?? null, read)
+    const saved = await saveRecipe(household.id, savedId.current, read)
     if ('failed' in saved) return saved.failed
+    savedId.current = saved.id
+    const oldPhoto = recipe?.photo_path ?? null
+    // Text means the photo that was already saved.
+    if (typeof photo !== 'string' && photo !== oldPhoto) {
+      const failed = await savePhoto(household.id, saved.id, oldPhoto, photo)
+      if (failed) return failed
+    }
     await navigate(`/recipes/${saved.id}`, { replace: true })
     return null
   }
 
   return (
     <Form submit="recipe.save" onSubmit={save}>
+      <PhotoField photo={photo} onChange={setPhoto} />
       <Field
         label="recipe.name"
         name="title"

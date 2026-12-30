@@ -6,6 +6,7 @@ import { useHouseholdState } from '../household.tsx'
 import type { TextKey } from '../i18n/en.ts'
 import { errorText } from '../lib/errors.ts'
 import { today } from '../lib/expiry.ts'
+import { removeAllPhotos } from '../lib/photos.ts'
 import { db } from '../lib/supabase.ts'
 import { useSession } from '../session.tsx'
 import { useSettings, type Theme } from '../settings.tsx'
@@ -23,6 +24,9 @@ export function Account() {
     !alone && household?.members.some((member) => member.id === user?.id && member.isOwner)
 
   async function deleteAccount() {
+    // The household and its photos go too when nobody else is in it.
+    const kept = household && alone && (await removeAllPhotos(household.id))
+    if (kept) return kept
     const { error: failed } = await db().rpc('delete_my_account')
     if (failed) return errorText(failed)
     await db().auth.signOut({ scope: 'local' })

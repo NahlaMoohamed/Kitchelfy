@@ -7,6 +7,7 @@ import { useHousehold, useHouseholdState } from '../household.tsx'
 import type { TextKey } from '../i18n/en.ts'
 import { errorText } from '../lib/errors.ts'
 import { inviteLink } from '../lib/invite.ts'
+import { removeAllPhotos } from '../lib/photos.ts'
 import { useRefresh } from '../lib/refresh.ts'
 import { db } from '../lib/supabase.ts'
 import { useSession } from '../session.tsx'
@@ -124,7 +125,9 @@ export function HouseholdSection() {
         onConfirm={
           iAmOwner && !alone
             ? undefined
-            : () => run('leave_household', { p_household_id: household.id, p_delete_if_last: alone })
+            : async () =>
+                (alone && (await removeAllPhotos(household.id))) ||
+                run('leave_household', { p_household_id: household.id, p_delete_if_last: alone })
         }
       />
     </>

@@ -211,6 +211,10 @@ export const en = {
   'recipe.badLink': 'That link does not look right. Copy it again, or leave it empty.',
   'recipe.needsName': 'An ingredient has a quantity but no name.',
   'recipe.badQuantity': 'Each ingredient needs a quantity above zero, such as 1 or 0.5. Or choose "to taste".',
+  'recipe.addPhoto': 'Add a photo of the result',
+  'recipe.changePhoto': 'Change photo',
+  'recipe.removePhoto': 'Remove photo',
+  'recipe.badPhoto': 'This file could not be opened as a photo. Choose another one.',
 }
 
 export type TextKey = keyof typeof en
