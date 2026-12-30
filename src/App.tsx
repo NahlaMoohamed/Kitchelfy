@@ -3,11 +3,13 @@ import { BottomNav } from './components/BottomNav.tsx'
 import { LanguageSelect } from './components/LanguageSelect.tsx'
 import { Logo } from './components/Logo.tsx'
 import { StatusBar } from './components/StatusBar.tsx'
+import { HouseholdProvider, useHouseholdState } from './household.tsx'
 import { isConfigured } from './lib/supabase.ts'
 import { Account } from './screens/Account.tsx'
 import { ChoosePassword, ForgotPassword, Login, SignUp } from './screens/Auth.tsx'
 import { Home } from './screens/Home.tsx'
 import { Pantry } from './screens/Pantry.tsx'
+import { AlreadyIn, Welcome } from './screens/Welcome.tsx'
 import { SessionProvider, useSession } from './session.tsx'
 import { SettingsProvider, useSettings } from './settings.tsx'
 
@@ -44,15 +46,54 @@ function Screens() {
     )
   }
 
+  // The key starts fresh when another person logs in on the same device.
+  return (
+    <HouseholdProvider key={user.id}>
+      <SignedIn />
+    </HouseholdProvider>
+  )
+}
+
+function SignedIn() {
+  const { t } = useSettings()
+  const { household, error, refresh } = useHouseholdState()
+
+  if (household === undefined) {
+    return (
+      <main>
+        <Logo />
+        {error ? (
+          <>
+            <p role="alert" className="error">
+              {t(error)}
+            </p>
+            <button type="button" className="secondary" onClick={() => void refresh()}>
+              {t('common.retry')}
+            </button>
+          </>
+        ) : (
+          <p className="empty">{t('common.loading')}</p>
+        )}
+      </main>
+    )
+  }
+
   return (
     <>
       <main>
         <Logo />
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/pantry" element={<Pantry />} />
           <Route path="/account" element={<Account />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {household ? (
+            <>
+              <Route path="/" element={<Home />} />
+              <Route path="/pantry" element={<Pantry />} />
+              <Route path="/join" element={<AlreadyIn />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </>
+          ) : (
+            <Route path="*" element={<Welcome />} />
+          )}
         </Routes>
       </main>
       <BottomNav />

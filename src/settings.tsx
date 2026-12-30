@@ -43,7 +43,9 @@ interface Settings {
   setLanguage: (language: Language) => void
   theme: Theme
   setTheme: (theme: Theme) => void
-  t: (key: TextKey) => string
+  /** Values fill the {placeholders} in the text. */
+  t: (key: TextKey, values?: Record<string, string>) => string
+  formatDate: (date: Date) => string
 }
 
 const SettingsContext = createContext<Settings | null>(null)
@@ -75,8 +77,18 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     save('theme', theme)
   }, [theme, shown])
 
-  const t = (key: TextKey) => texts[language][key]
-  return <SettingsContext value={{ language, setLanguage, theme, setTheme, t }}>{children}</SettingsContext>
+  // The invisible marks around each value keep an English name readable inside
+  // Arabic text, and the other way round.
+  const t = (key: TextKey, values: Record<string, string> = {}) =>
+    texts[language][key].replace(/\{(\w+)\}/g, (_, name: string) => `\u2068${values[name] ?? ''}\u2069`)
+  // Arabic month names with the digits 0 to 9, as is common in the UAE.
+  const formatDate = (date: Date) =>
+    date.toLocaleDateString(language === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
+  return <SettingsContext value={{ language, setLanguage, theme, setTheme, t, formatDate }}>{children}</SettingsContext>
 }
 
 export function useSettings(): Settings {

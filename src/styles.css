@@ -228,6 +228,59 @@ main > a {
   flex: none;
 }
 
+.muted {
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.actions {
+  justify-content: flex-start;
+  gap: 24px;
+}
+
+.stack,
+section.card,
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+section.card h2 {
+  margin: 0;
+}
+
+.code {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+dialog {
+  width: min(400px, calc(100vw - 48px));
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+dialog h2,
+dialog p {
+  margin: 0;
+}
+
 .status-bar {
   display: flex;
   align-items: center;
