@@ -18,12 +18,14 @@ export function Field({ label, hint, ...input }: FieldProps) {
 
 interface FormProps {
   submit: TextKey
+  /** For a button that shouldn't stand out. */
+  quiet?: boolean
   /** Returns the text to show when it fails. */
   onSubmit: (values: FormData) => Promise<TextKey | null>
   children?: ReactNode
 }
 
-export function Form({ submit, onSubmit, children }: FormProps) {
+export function Form({ submit, quiet, onSubmit, children }: FormProps) {
   const { t } = useSettings()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<TextKey | null>(null)
@@ -49,7 +51,7 @@ export function Form({ submit, onSubmit, children }: FormProps) {
           {t(error)}
         </p>
       )}
-      <button className="primary" disabled={busy}>
+      <button className={quiet ? 'secondary' : 'primary'} disabled={busy}>
         {t(submit)}
       </button>
     </form>

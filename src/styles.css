@@ -853,3 +853,26 @@ h3 {
 .problems strong {
   font-weight: 500;
 }
+
+.use > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.used {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.used input {
+  width: 84px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--background);
+  color: inherit;
+  font: inherit;
+}

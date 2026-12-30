@@ -114,6 +114,14 @@ export async function setStatus(id: string, status: 'active' | 'used' | 'wasted'
   return error && errorText(error)
 }
 
+/** Takes amounts off the pantry, or puts them back. The amounts are in each item's own unit. */
+export async function takeItems(used: { id: string; quantity: number }[], undo = false): Promise<TextKey | null> {
+  const { error } = await db().rpc('use_pantry_items', { p_used: used, p_undo: undo })
+  const text = error && errorText(error)
+  // The answer may be lost after everything was saved.
+  return text === 'error.connection' ? 'cooked.unsure' : text
+}
+
 export async function deleteItem(id: string): Promise<TextKey | null> {
   const { error } = await db().rpc('delete_pantry_item', { p_item_id: id })
   return error && errorText(error)

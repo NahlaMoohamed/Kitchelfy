@@ -18,7 +18,7 @@ Not in this phase: scanning receipts, and sharing videos from Instagram or YouTu
 | --- | --- | --- |
 | 1 | Where do the birthday cakes come from? The app starts with no recipes, so there is nothing to suggest. | I write 3 simple cake recipes in English and Arabic, included in the app. You can save one to your recipes and change it. Your own recipes can also be ticked as "cake". |
 | 2 | The design has four buttons in the bottom bar and Account as an icon on Home. You asked for Account in the bar. | Keep Account in the bar: Home, Pantry, Recipes, Spending, Account. |
-| 3 | After cooking, should the app reduce what is in the pantry? The BRD doesn't say. | Not automatically, because a wrong guess would spoil the pantry list. The last cooking step lists the pantry items the recipe used, each with the tick for "used up". |
+| 3 | After cooking, should the app reduce what is in the pantry? The BRD doesn't say. | Not automatically, because a wrong guess would spoil the pantry list. The last cooking step lists the pantry items the recipe used, each with the tick for "used up". Changed later at Nahla's request: "I cooked this" and the last cooking step now propose the amounts, and take them off once someone confirms. |
 
 ## How suggestions work
 

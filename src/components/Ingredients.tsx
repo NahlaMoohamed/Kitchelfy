@@ -36,7 +36,7 @@ function StockNote({ ingredient, items }: { ingredient: Ingredient; items: Item[
   return stock !== 'enough' && <small className="error">{t(stockText[stock])}</small>
 }
 
-function Amount({ ingredient }: { ingredient: Ingredient }) {
+export function Amount({ ingredient }: { ingredient: Ingredient }) {
   const { t, locale } = useSettings()
   const { quantity, unit } = ingredient
   if (unit === 'to_taste' || quantity === null) return <span className="muted">{t('unit.to_taste')}</span>

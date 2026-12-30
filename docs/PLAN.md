@@ -96,7 +96,6 @@ Asked for by Nahla, not started:
 
 - **Read a receipt**: take a photo of a receipt and add its items, prices, store and date to the pantry, after checking them. Part of Phase 3 in the BRD.
 - **Read a PDF invoice**: the same, from a PDF such as an online order.
-- **"I cooked this"**: a button on a recipe that takes the ingredients it used off the pantry. This changes the Phase 2 choice that cooking never reduces the pantry. It still only happens when someone says so. To decide: what to do when the units can't be compared, such as cups of rice and a pack.
 - **Compare spending with last month**: show whether this month is higher or lower, with an up or down arrow. To decide: compare with all of last month, or with last month up to the same day.
 
 Suggested, waiting for a decision:

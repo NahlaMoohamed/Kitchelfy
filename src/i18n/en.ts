@@ -240,7 +240,6 @@ export const en = {
   'cook.timeUp': 'Time is up',
   'cook.ok': 'OK',
   'cook.done': 'Enjoy your meal!',
-  'cook.usedUp': 'This recipe uses these pantry items. Tap the tick on anything you used up.',
   'recipe.timer': 'Timer, minutes',
   'recipe.timerFor': 'Timer for step {number}, in minutes',
   'recipe.badTimer': 'Enter each timer in minutes, such as 10, or leave it empty.',
@@ -307,6 +306,20 @@ export const en = {
   'import.nothing': 'There is nothing to add.',
   'import.done': 'Added to your pantry: {number}',
   'import.toPantry': 'Go to your pantry',
+  'cooked.title': 'I cooked this',
+  'cooked.help': 'Check what you used. Change an amount if it was different, or clear it to leave that item as it is.',
+  'cooked.atHome': 'At home: {amount}',
+  'cooked.recipeUses': 'The recipe uses:',
+  'cooked.save': 'Take off the pantry',
+  'cooked.none': 'Nothing in your pantry matches this recipe.',
+  'cooked.missing': 'Not in your pantry: {names}',
+  'cooked.badAmount': 'Enter each amount as a number, such as 0.5, or leave it empty.',
+  'cooked.nothing': 'Enter at least one amount.',
+  'cooked.unsure': 'The connection was lost. Look in your pantry before you try again, because it may have changed already.',
+  'cooked.done': 'Your pantry is updated',
+  'cooked.left': '{amount} left',
+  'cooked.usedUp': 'Used up',
+  'cooked.undone': 'Undone. Your pantry is as it was.',
 }
 
 export type TextKey = keyof typeof en
