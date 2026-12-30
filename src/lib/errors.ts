@@ -21,6 +21,8 @@ const known: Record<string, TextKey> = {
   member_not_found: 'error.changed',
   not_a_member: 'error.changed',
   last_member: 'error.changed',
+  item_not_found: 'error.changed',
+  purchase_date_required: 'item.needsDate',
 }
 
 // Turns an error from Supabase into a text the person can act on.
