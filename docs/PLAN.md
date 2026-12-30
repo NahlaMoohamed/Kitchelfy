@@ -89,6 +89,20 @@ Each step is one pull request, with its own instructions for testing in the brow
 7. **Search, filter, edit, used and wasted**, with Undo.
 8. **Home and final checks**: the use-soon list, then every acceptance point in BRD section 8, in both languages and both color modes.
 
+## Queue
+
+Asked for by Nahla, not started in the app yet:
+
+- Show clearly that someone is logged in, with their name and email in Account.
+- An optional birthday in Account. On that date, Home says happy birthday.
+- On a birthday, suggest cake recipes. This needs the recipes from Phase 2.
+
+Suggested, waiting for a decision:
+
+- Data export, because free Supabase projects have no automatic backups.
+
+## Refreshing
+
 Lists refresh when the app is opened or returned to, so two phones stay in step without a live connection.
 
 ## Keys
