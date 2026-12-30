@@ -51,3 +51,13 @@ test('suggestions put the best match first, then what saves expiring food', () =
   expect(suggest(all, items, day).map(({ title }) => title)).toEqual(['Omelette', 'Boiled eggs', 'Half'])
   expect(matchRecipe(all[0]!.ingredients, items, day)).toMatchObject({ missing: ['Sugar'], share: 0.5 })
 })
+
+test('water is always at home', () => {
+  for (const name of ['Water', 'warm water', 'Water (boiling)', 'ماء', 'الماء', 'ماء دافئ', 'مياه ساخنة'])
+    expect(stockOf(need(name, 2, 'cup'), [], day), name).toBe('enough')
+  for (const name of ['Rose water', 'Coconut water', 'Watermelon', 'ماء الورد', 'ماء زهر'])
+    expect(stockOf(need(name, 2, 'cup'), [], day), name).toBe('missing')
+  const soup = [need('Water', 1, 'l'), need('Lentils', 200, 'g')]
+  expect(matchRecipe(soup, [], day)).toMatchObject({ missing: ['Lentils'], share: 0 })
+  expect(matchRecipe(soup, [item('Lentils', 1, 'kg')], day).share).toBe(1)
+})

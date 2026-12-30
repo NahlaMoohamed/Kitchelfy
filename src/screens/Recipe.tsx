@@ -1,33 +1,17 @@
-import { useCallback, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { BackLink } from '../components/BackLink.tsx'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { FavoriteButton } from '../components/FavoriteButton.tsx'
+import { Ingredients } from '../components/Ingredients.tsx'
 import { RecipeForm } from '../components/RecipeForm.tsx'
 import type { TextKey } from '../i18n/en.ts'
-import { listItems, unitText, type Item } from '../lib/pantry.ts'
+import { listItems } from '../lib/pantry.ts'
 import { usePhotoLink } from '../lib/photos.ts'
-import { deleteRecipe, getRecipe, type Recipe as RecipeDetails } from '../lib/recipes.ts'
-import { ML_PER_CUP, stockOf } from '../lib/suggest.ts'
+import { deleteRecipe, minutesOf, type Recipe as RecipeDetails } from '../lib/recipes.ts'
 import { useList } from '../lib/useList.ts'
+import { useRecipe } from '../lib/useRecipe.tsx'
 import { useSettings } from '../settings.tsx'
-
-/** Loads the recipe in the address. "message" is what to show until it is there. */
-function useRecipe() {
-  const { t } = useSettings()
-  const { id = '' } = useParams()
-  const { rows, error, reload } = useList(useCallback(() => getRecipe(id), [id]))
-  const recipe = rows?.[0]
-  const message =
-    error || (rows && !recipe) ? (
-      <p role="alert" className="error">
-        {t(error ?? 'error.changed')}
-      </p>
-    ) : (
-      !recipe && <p className="empty">{t('common.loading')}</p>
-    )
-  return { id, recipe, message, reload }
-}
 
 export function Recipe() {
   const { t } = useSettings()
@@ -55,6 +39,11 @@ export function Recipe() {
           )}
           {recipe.photo_path && <div className="photo">{photo && <img src={photo} alt={recipe.title} />}</div>}
           <About recipe={recipe} />
+          {recipe.steps.length > 0 && (
+            <Link to={`/recipes/${id}/cook`} className="primary">
+              {t('cook.start')}
+            </Link>
+          )}
           {recipe.source_url && (
             <a className="secondary" href={recipe.source_url} target="_blank" rel="noreferrer">
               {t(`recipe.watch.${recipe.source_platform ?? 'other'}`)}
@@ -63,17 +52,7 @@ export function Recipe() {
           {recipe.ingredients.length > 0 && (
             <section className="card">
               <h2>{t('recipe.ingredients')}</h2>
-              <ul className="ingredients">
-                {recipe.ingredients.map((ingredient) => (
-                  <li key={ingredient.id}>
-                    <bdi>{ingredient.name}</bdi>
-                    <div>
-                      <Amount ingredient={ingredient} />
-                      {items && <StockNote ingredient={ingredient} items={items} />}
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <Ingredients ingredients={recipe.ingredients} items={items} />
             </section>
           )}
           {recipe.steps.length > 0 && (
@@ -83,6 +62,9 @@ export function Recipe() {
                 {recipe.steps.map((step) => (
                   <li className="card" key={step.id} dir="auto">
                     {step.instruction}
+                    {step.timer_seconds && (
+                      <small>{t('recipe.minutes', { number: String(minutesOf(step.timer_seconds)) })}</small>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -102,32 +84,6 @@ function About({ recipe }: { recipe: RecipeDetails }) {
     recipe.servings && t('recipe.serves', { number: String(recipe.servings) }),
   ].filter(Boolean)
   return parts.length > 0 && <p className="muted">{parts.join(' · ')}</p>
-}
-
-const stockText = {
-  missing: 'recipe.isMissing',
-  short: 'recipe.isShort',
-  check: 'recipe.isCheck',
-} satisfies Record<string, TextKey>
-
-/** Says so when the pantry doesn't have enough. */
-function StockNote({ ingredient, items }: { ingredient: RecipeDetails['ingredients'][number]; items: Item[] }) {
-  const { t } = useSettings()
-  const stock = stockOf(ingredient, items)
-  return stock !== 'enough' && <small className="error">{t(stockText[stock])}</small>
-}
-
-function Amount({ ingredient }: { ingredient: RecipeDetails['ingredients'][number] }) {
-  const { t, locale } = useSettings()
-  const { quantity, unit } = ingredient
-  if (unit === 'to_taste' || quantity === null) return <span className="muted">{t('unit.to_taste')}</span>
-  const number = (value: number) => value.toLocaleString(locale, { maximumFractionDigits: 3 })
-  return (
-    <span className="muted">
-      {number(quantity)} {t(unitText(unit, quantity))}
-      {unit === 'cup' && ` (${number(Math.round(quantity * ML_PER_CUP))} ${t('unit.ml')})`}
-    </span>
-  )
 }
 
 export function NewRecipe() {

@@ -8,6 +8,7 @@ import { isConfigured } from './lib/supabase.ts'
 import { Account } from './screens/Account.tsx'
 import { ChoosePassword, ForgotPassword, Login, SignUp } from './screens/Auth.tsx'
 import { AddItem } from './screens/AddItem.tsx'
+import { Cook } from './screens/Cook.tsx'
 import { EditItem } from './screens/EditItem.tsx'
 import { Home } from './screens/Home.tsx'
 import { Locations } from './screens/Locations.tsx'
@@ -17,6 +18,7 @@ import { Recipes } from './screens/Recipes.tsx'
 import { AlreadyIn, Welcome } from './screens/Welcome.tsx'
 import { SessionProvider, useSession } from './session.tsx'
 import { SettingsProvider, useSettings } from './settings.tsx'
+import { TimerBar, TimersProvider } from './timers.tsx'
 
 function Screens() {
   const { t } = useSettings()
@@ -84,7 +86,8 @@ function SignedIn() {
   }
 
   return (
-    <>
+    <TimersProvider>
+      <TimerBar />
       <main>
         <Logo />
         <Routes>
@@ -99,6 +102,7 @@ function SignedIn() {
               <Route path="/recipes/new" element={<NewRecipe />} />
               <Route path="/recipes/:id" element={<Recipe />} />
               <Route path="/recipes/:id/edit" element={<EditRecipe />} />
+              <Route path="/recipes/:id/cook" element={<Cook />} />
               <Route path="/locations" element={<Locations />} />
               <Route path="/join" element={<AlreadyIn />} />
               <Route path="*" element={<Navigate to="/" replace />} />
@@ -109,7 +113,7 @@ function SignedIn() {
         </Routes>
       </main>
       <BottomNav />
-    </>
+    </TimersProvider>
   )
 }
 

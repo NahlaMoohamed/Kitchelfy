@@ -679,3 +679,84 @@ dialog p {
 .heart[aria-pressed='true'] svg {
   fill: currentColor;
 }
+
+.field .minutes {
+  width: 150px;
+}
+
+.cook-step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cook-step h1 {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+/* Large enough to read from the counter. */
+.cook-step p {
+  font-size: 1.5rem;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.cook-buttons {
+  margin-block-start: auto;
+}
+
+.secondary:disabled {
+  opacity: 0.4;
+}
+
+summary {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+summary::after {
+  content: '+';
+  margin-inline-start: auto;
+  color: var(--accent);
+  font-size: 1.25rem;
+}
+
+details[open] summary::after {
+  content: '−';
+}
+
+details[open] summary {
+  margin-block-end: 8px;
+}
+
+.timers {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: calc(4px + env(safe-area-inset-top)) 24px 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.timers a {
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+}
+
+.timers strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.timers button {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
