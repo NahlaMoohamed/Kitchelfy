@@ -11,7 +11,8 @@ export const linkFailed = link.has('error_code')
 if (linkFailed) history.replaceState(null, '', location.pathname)
 
 // Null until the hosting project has both settings; App shows a message then.
-const client = url && key ? createClient(url, key) : null
+// Only the start of the address counts: Supabase also shows it with /rest/v1/ added.
+const client = url && key ? createClient(new URL(url.trim()).origin, key.trim()) : null
 export const isConfigured = client !== null
 
 export function db() {

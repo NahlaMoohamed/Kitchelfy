@@ -46,6 +46,8 @@ interface Settings {
   /** Values fill the {placeholders} in the text. */
   t: (key: TextKey, values?: Record<string, string>) => string
   formatDate: (date: Date) => string
+  /** For number and date formatting. Keeps the digits 0 to 9 in Arabic. */
+  locale: string
 }
 
 const SettingsContext = createContext<Settings | null>(null)
@@ -81,14 +83,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   // Arabic text, and the other way round.
   const t = (key: TextKey, values: Record<string, string> = {}) =>
     texts[language][key].replace(/\{(\w+)\}/g, (_, name: string) => `\u2068${values[name] ?? ''}\u2069`)
-  // Arabic month names with the digits 0 to 9, as is common in the UAE.
+  // Arabic words with the digits 0 to 9, as is common in the UAE.
+  const locale = language === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB'
   const formatDate = (date: Date) =>
-    date.toLocaleDateString(language === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    })
-  return <SettingsContext value={{ language, setLanguage, theme, setTheme, t, formatDate }}>{children}</SettingsContext>
+    date.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+  return <SettingsContext value={{ language, setLanguage, theme, setTheme, t, formatDate, locale }}>{children}</SettingsContext>
 }
 
 export function useSettings(): Settings {

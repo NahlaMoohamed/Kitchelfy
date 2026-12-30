@@ -2,6 +2,8 @@
   // Hosting settings for Cloudflare. The name must match the project's name in
   // the Cloudflare dashboard, and is part of the app's web address.
   "name": "kitchelfy",
+  // Keeps the free workers.dev address switched on after every deployment.
+  "workers_dev": true,
   "compatibility_date": "2026-12-28",
   "assets": {
     "directory": "./dist",

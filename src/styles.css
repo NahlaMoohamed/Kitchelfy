@@ -172,7 +172,8 @@ form {
 }
 
 /* 1rem or larger, or iPhones zoom in when the field is tapped. */
-.field input {
+.field input,
+.field select {
   width: 100%;
   min-height: 46px;
   padding-inline: 12px;
@@ -202,6 +203,13 @@ form {
   color: var(--on-accent);
 }
 
+a.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
 .primary:disabled {
   opacity: 0.6;
 }
@@ -212,7 +220,7 @@ form {
 }
 
 .plain,
-main > a:not(.card) {
+main > a:not(.card, .primary) {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -226,6 +234,55 @@ main > a:not(.card) {
 
 .plain {
   flex: none;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Without this, date boxes on iPhones are wider than their column. */
+.pair > * {
+  min-width: 0;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items .name {
+  font-weight: 500;
+}
+
+.expiry {
+  flex: none;
+  max-width: 45%;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: end;
+}
+
+.expiry::first-letter {
+  text-transform: uppercase;
+}
+
+.expiry.soon,
+.expiry.expired {
+  color: var(--warning);
+}
+
+.expiry.expired {
+  font-weight: 700;
+}
+
+.card.expired {
+  border-color: var(--warning);
 }
 
 .muted {
