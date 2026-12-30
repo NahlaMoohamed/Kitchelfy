@@ -12,6 +12,7 @@ import { Cake } from './screens/Cake.tsx'
 import { Cook } from './screens/Cook.tsx'
 import { EditItem } from './screens/EditItem.tsx'
 import { Home } from './screens/Home.tsx'
+import { Import } from './screens/Import.tsx'
 import { Locations } from './screens/Locations.tsx'
 import { Pantry } from './screens/Pantry.tsx'
 import { EditRecipe, NewRecipe, Recipe } from './screens/Recipe.tsx'
@@ -98,6 +99,7 @@ function SignedIn() {
             <>
               <Route path="/" element={<Home />} />
               <Route path="/pantry" element={<Pantry />} />
+              <Route path="/import" element={<Import />} />
               <Route path="/add" element={<AddItem />} />
               <Route path="/items/:id" element={<EditItem />} />
               <Route path="/recipes" element={<Recipes />} />

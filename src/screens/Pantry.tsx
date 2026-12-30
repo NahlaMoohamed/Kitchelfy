@@ -38,6 +38,10 @@ export function Pantry() {
       <Link to="/add" className="primary">
         {t('item.add')}
       </Link>
+      {/* Stands out while the pantry is empty, when it helps most. */}
+      <Link to="/import" className={items?.length === 0 ? 'secondary' : undefined}>
+        {t('import.link')}
+      </Link>
       {items && items.length > 0 && (
         <>
           <input
