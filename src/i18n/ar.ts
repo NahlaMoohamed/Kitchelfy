@@ -250,4 +250,13 @@ export const ar: Record<TextKey, string> = {
   'recipe.isCake': 'هذه كعكة. اقترحها في أعياد الميلاد.',
   'cake.save': 'احفظها في وصفاتنا',
   'cake.saveHint': 'بعد حفظها يمكنك تعديلها وطبخها خطوة بخطوة.',
+  'nav.spending': 'المصروف',
+  'home.spent': 'مصروف هذا الشهر',
+  'spending.earlier': 'الشهر السابق',
+  'spending.later': 'الشهر التالي',
+  'spending.total': 'المجموع',
+  'spending.byStore': 'حسب المتجر',
+  'spending.noStore': 'بدون متجر',
+  'spending.unpriced': 'أصناف غير محسوبة لعدم وجود سعر: {number}',
+  'spending.none': 'لا توجد مشتريات في هذا الشهر.',
 }

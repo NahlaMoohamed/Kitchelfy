@@ -774,3 +774,32 @@ details[open] summary {
   height: 22px;
   accent-color: var(--accent);
 }
+
+.total {
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.sum {
+  flex: none;
+  font-weight: 500;
+}
+
+.items bdi.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.spent {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The arrows point the other way in Arabic. */
+[dir='rtl'] .turn svg {
+  transform: scaleX(-1);
+}
+
+.turn:disabled {
+  opacity: 0.3;
+}
