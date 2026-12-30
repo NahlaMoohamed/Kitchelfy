@@ -24,7 +24,7 @@ declare
   results text[] := '{}';   -- survives the rollback below
   tables constant text[] := array['profiles', 'households', 'household_members', 'invites',
     'locations', 'stores', 'products', 'purchases', 'purchase_lines', 'pantry_items',
-    'recipes', 'recipe_ingredients', 'recipe_steps', 'recipe_favorites'];
+    'recipes', 'recipe_ingredients', 'recipe_steps', 'recipe_favorites', 'birthdays'];
   own_filter text;
   t text;
   c record;
@@ -60,6 +60,8 @@ begin
       values (house_a, recipe_a, 1, 'Heat');
     insert into public.recipe_favorites (user_id, recipe_id, household_id) values (ann, recipe_a, house_a);
 
+    insert into public.birthdays (user_id, birthday) values (ann, '1990-05-17');
+
     perform set_config('request.jwt.claims', json_build_object('sub', amal, 'role', 'authenticated')::text, true);
     perform public.redeem_invite(amal_code);
 
@@ -93,6 +95,7 @@ begin
     before_attack := '';
     foreach t in array tables loop
       own_filter := case t when 'profiles' then format('id in (%L, %L)', ann, amal)
+                           when 'birthdays' then format('user_id in (%L, %L)', ann, amal)
                            when 'households' then format('id = %L', house_a)
                            else format('household_id = %L', house_a) end;
       execute format('select %L || coalesce(md5(string_agg(x::text, %L order by x::text)), %L) from public.%I x where %s',
@@ -102,6 +105,7 @@ begin
     -- Household A sees its rows; Bob and Cora see none and change none --------
     foreach t in array tables loop
       own_filter := case t when 'profiles' then format('id in (%L, %L)', ann, amal)
+                           when 'birthdays' then format('user_id in (%L, %L)', ann, amal)
                            when 'households' then format('id = %L', house_a)
                            else format('household_id = %L', house_a) end;
       set local role authenticated;
@@ -140,6 +144,10 @@ begin
       select * from (values
         (bob, 'update a profile in household A', '42501',
           format('update public.profiles set display_name = %L where id = %L', 'x', ann)),
+        (bob, 'change a birthday in household A', '42501',
+          format('update public.birthdays set birthday = %L where user_id = %L', '2000-01-01', ann)),
+        (bob, 'add a birthday for someone in household A', '42501',
+          format('insert into public.birthdays (user_id, birthday) values (%L, %L)', amal, '2000-01-01')),
         (bob, 'rename household A', '42501',
           format('update public.households set name = %L where id = %L', 'x', house_a)),
         (bob, 'rename a location in household A', '42501',
@@ -235,6 +243,8 @@ begin
         (amal, 'see the invites as a member', '42501', 'select id from public.invites'),
         (amal, 'see Ann''s favorites', '42501',
           format('select 1 from public.recipe_favorites where user_id = %L', ann)),
+        (amal, 'see Ann''s birthday', '42501',
+          format('select 1 from public.birthdays where user_id = %L', ann)),
         (amal, 'delete purchase history', '42501', 'delete from public.purchase_lines'),
         (ann, 'leave while others remain without an owner', 'P0001',
           format('select public.leave_household(%L)', house_a)),
@@ -269,6 +279,7 @@ begin
     after_attack := '';
     foreach t in array tables loop
       own_filter := case t when 'profiles' then format('id in (%L, %L)', ann, amal)
+                           when 'birthdays' then format('user_id in (%L, %L)', ann, amal)
                            when 'households' then format('id = %L', house_a)
                            else format('household_id = %L', house_a) end;
       execute format('select %L || coalesce(md5(string_agg(x::text, %L order by x::text)), %L) from public.%I x where %s',

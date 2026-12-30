@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { isBirthday } from './birthday.ts'
 import { daysUntil, freshness, relativeDay, today } from './expiry.ts'
 import { readNumber } from './numbers.ts'
 import { searchable } from './search.ts'
@@ -34,4 +35,12 @@ test('search ignores capitals and Arabic spelling variants', () => {
   expect(searchable(' Fresh MILK')).toBe('fresh milk')
   expect(searchable('أرُزّ')).toBe(searchable('ارز'))
   expect(searchable('جبنة')).toBe(searchable('جبنه'))
+})
+
+test('a birthday comes every year, also for 29 February', () => {
+  expect(isBirthday('1990-12-30', day)).toBe(true)
+  expect(isBirthday('1990-12-31', day)).toBe(false)
+  expect(isBirthday('2000-02-29', '2027-02-28')).toBe(true)
+  expect(isBirthday('2000-02-29', '2028-02-28')).toBe(false)
+  expect(isBirthday('2000-02-29', '2028-02-29')).toBe(true)
 })

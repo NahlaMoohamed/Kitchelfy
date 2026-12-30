@@ -26,6 +26,7 @@ The defaults were approved.
 | A3 | The sample code KTCH-4827 has only 10,000 combinations and could be guessed. | Uses 10 random letters and digits, such as ZPBD3-VSPK5. |
 | Pantry | The filter shows Fridge, Freezer and Shelves, but locations are named "Fridge door", "Fridge drawer" and so on, with no grouping. | One filter button per location, with no groups. |
 | Navigation | The BRD puts Account behind an icon on Home. Your request puts it in the bottom bar. | Follows your request: Home, Pantry, Account. This is reviewed when Recipes and Spending arrive. |
+| Account | You asked for an optional birthday, with a greeting on Home that day. | Kept in its own table, `birthdays`, which others in the household cannot read. It is separate because people in a household can read each other's profiles. The cake recipe suggestions come with recipes in Phase 2. |
 | Style | DM Sans has no Arabic letters. | Pairs it with IBM Plex Sans Arabic. |
 | A6 | It doesn't say what happens when the last person leaves. | The household and its data are deleted, after a clear warning. |
 | Data rules | Editing a quantity could mean "some was used" or "I typed it wrong". | It changes what is left at home. The purchase keeps the amount first entered. |
@@ -91,10 +92,8 @@ Each step is one pull request, with its own instructions for testing in the brow
 
 ## Queue
 
-Asked for by Nahla, not started in the app yet:
+Asked for by Nahla:
 
-- Show clearly that someone is logged in, with their name and email in Account.
-- An optional birthday in Account. On that date, Home says happy birthday.
 - On a birthday, suggest cake recipes. This needs the recipes from Phase 2.
 
 Suggested, waiting for a decision:

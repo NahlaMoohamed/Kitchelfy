@@ -5,14 +5,15 @@ import { LanguageSelect } from '../components/LanguageSelect.tsx'
 import { useHouseholdState } from '../household.tsx'
 import type { TextKey } from '../i18n/en.ts'
 import { errorText } from '../lib/errors.ts'
+import { today } from '../lib/expiry.ts'
 import { db } from '../lib/supabase.ts'
 import { useSession } from '../session.tsx'
 import { useSettings, type Theme } from '../settings.tsx'
 import { HouseholdSection } from './HouseholdSection.tsx'
 
 export function Account() {
-  const { theme, setTheme, t } = useSettings()
-  const { user, profile, saveProfile } = useSession()
+  const { theme, setTheme, t, formatDate } = useSettings()
+  const { user, profile, saveProfile, birthday, saveBirthday } = useSession()
   const { household, refresh } = useHouseholdState()
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<TextKey | null>(null)
@@ -37,8 +38,14 @@ export function Account() {
             submit="common.save"
             onSubmit={async (values) => {
               const failed = await saveProfile({ display_name: String(values.get('name')).trim() })
-              if (!failed) setEditing(false)
-              return failed
+              if (failed) return failed
+              const newBirthday = String(values.get('birthday') ?? '') || null
+              if (birthday !== undefined && newBirthday !== birthday) {
+                const notSaved = await saveBirthday(newBirthday)
+                if (notSaved) return notSaved
+              }
+              setEditing(false)
+              return null
             }}
           >
             <Field
@@ -50,19 +57,42 @@ export function Account() {
               required
               autoFocus
             />
+            {birthday !== undefined && (
+              <Field
+                label="account.birthday"
+                hint="account.birthdayHint"
+                name="birthday"
+                type="date"
+                autoComplete="bday"
+                min="1900-01-01"
+                max={today()}
+                defaultValue={birthday ?? ''}
+              />
+            )}
           </Form>
           <button type="button" className="plain" onClick={() => setEditing(false)}>
             {t('common.cancel')}
           </button>
         </div>
       ) : (
-        <div className="card setting">
-          <div>
-            <bdi>{profile ? profile.display_name || t('account.noName') : t('common.loading')}</bdi>
-            <small>
+        <div className="card">
+          <p className="logged-in">{t('account.loggedIn')}</p>
+          <dl className="details">
+            <dt>{t('auth.name')}</dt>
+            <dd>
+              <bdi>{profile ? profile.display_name || t('account.noName') : t('common.loading')}</bdi>
+            </dd>
+            <dt>{t('auth.email')}</dt>
+            <dd>
               <bdi>{user?.email}</bdi>
-            </small>
-          </div>
+            </dd>
+            {birthday !== undefined && (
+              <>
+                <dt>{t('account.birthday')}</dt>
+                <dd>{birthday ? formatDate(new Date(`${birthday}T00:00`)) : t('account.notAdded')}</dd>
+              </>
+            )}
+          </dl>
           {profile && (
             <button type="button" className="plain" onClick={() => setEditing(true)}>
               {t('account.edit')}

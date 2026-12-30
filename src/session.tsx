@@ -17,6 +17,9 @@ interface Session {
   profile: Profile | null
   /** Saves to the account. Returns the text to show when it fails. */
   saveProfile: (changes: Partial<Profile>) => Promise<TextKey | null>
+  /** Like 1990-05-17. null when not given, undefined while not loaded. */
+  birthday: string | null | undefined
+  saveBirthday: (birthday: string | null) => Promise<TextKey | null>
   choosingPassword: boolean
   passwordChosen: () => void
 }
@@ -28,6 +31,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [birthday, setBirthday] = useState<string | null>()
   const [choosingPassword, setChoosingPassword] = useState(cameFromResetLink)
 
   useEffect(() => {
@@ -37,6 +41,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setLoading(false)
       if (event === 'SIGNED_OUT') {
         setProfile(null)
+        setBirthday(undefined)
         setChoosingPassword(false)
       }
     })
@@ -59,6 +64,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setLanguage(data.language)
         setTheme(data.theme)
       })
+    void db()
+      .from('birthdays')
+      .select('birthday')
+      .eq('user_id', userId)
+      .maybeSingle<{ birthday: string }>()
+      .then(({ data, error }) => {
+        if (current && !error) setBirthday(data?.birthday ?? null)
+      })
     return () => {
       current = false
     }
@@ -72,6 +85,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return null
   }
 
+  async function saveBirthday(value: string | null) {
+    if (!userId) return 'error.unknown'
+    const table = db().from('birthdays')
+    const { error } = await (value
+      ? table.upsert({ user_id: userId, birthday: value })
+      : table.delete().eq('user_id', userId))
+    if (error) return errorText(error)
+    setBirthday(value)
+    return null
+  }
+
   return (
     <SessionContext
       value={{
@@ -79,6 +103,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         user,
         profile,
         saveProfile,
+        birthday,
+        saveBirthday,
         choosingPassword,
         passwordChosen: () => setChoosingPassword(false),
       }}

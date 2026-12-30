@@ -4,12 +4,14 @@ import { useHouseholdState } from '../household.tsx'
 import { errorText } from '../lib/errors.ts'
 import { forgetInvite, savedInvite } from '../lib/invite.ts'
 import { db } from '../lib/supabase.ts'
+import { useSession } from '../session.tsx'
 import { useSettings } from '../settings.tsx'
 
 /** Shown after login to people who have no household yet. */
 export function Welcome() {
   const { t } = useSettings()
   const { refresh } = useHouseholdState()
+  const { user } = useSession()
   const navigate = useNavigate()
   const code = savedInvite()
 
@@ -72,7 +74,12 @@ export function Welcome() {
   )
 
   // Someone who followed an invite link sees joining first.
-  return code ? [join, create] : [create, join]
+  return (
+    <>
+      <p className="logged-in">{t('account.loggedInAs', { email: user?.email ?? '' })}</p>
+      {code ? [join, create] : [create, join]}
+    </>
+  )
 }
 
 /** Shown when someone in a household opens an invite link. */
