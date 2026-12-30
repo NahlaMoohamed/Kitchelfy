@@ -244,6 +244,10 @@ export const en = {
   'recipe.timer': 'Timer, minutes',
   'recipe.timerFor': 'Timer for step {number}, in minutes',
   'recipe.badTimer': 'Enter each timer in minutes, such as 10, or leave it empty.',
+  'home.cakes': 'A cake for your birthday',
+  'recipe.isCake': 'This is a cake. Suggest it on birthdays.',
+  'cake.save': 'Save to our recipes',
+  'cake.saveHint': 'Once it is saved, you can change it and cook it step by step.',
 }
 
 export type TextKey = keyof typeof en

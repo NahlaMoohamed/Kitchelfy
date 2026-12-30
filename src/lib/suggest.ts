@@ -94,20 +94,42 @@ export function matchRecipe(ingredients: Ingredient[], items: Item[], day = toda
   return match
 }
 
-/** Recipes that use something at home: the best match first, then the one that saves more expiring items. */
-export function suggest<T extends { title: string; ingredients: Ingredient[] }>(
+/** The best match with the pantry first, then the one that saves more expiring items. */
+function rank<T extends Suggestable>(
   recipes: T[],
   items: Item[],
-  day = today(),
-): T[] {
+  day: string,
+) {
   return recipes
     .map((recipe) => ({ recipe, match: matchRecipe(recipe.ingredients, items, day) }))
-    .filter(({ match }) => match.share > 0)
     .sort(
       (a, b) =>
         b.match.share - a.match.share ||
         b.match.expiring - a.match.expiring ||
         a.recipe.title.localeCompare(b.recipe.title),
     )
+}
+
+type Suggestable = { title: string; ingredients: Ingredient[] }
+
+/** Recipes that use something at home, the best first. */
+export const suggest = <T extends Suggestable>(recipes: T[], items: Item[], day = today()): T[] =>
+  rank(recipes, items, day)
+    .filter(({ match }) => match.share > 0)
     .map(({ recipe }) => recipe)
+
+const MOST_CAKES = 3
+
+/** Cakes for a birthday: the household's own first, then the ones that come with the app. */
+export function suggestCakes<A extends Suggestable & { is_cake: boolean }, B extends Suggestable>(
+  recipes: A[],
+  builtIn: B[],
+  items: Item[],
+  day = today(),
+): (A | B)[] {
+  const own = recipes.filter((recipe) => recipe.is_cake)
+  const titles = new Set(own.map(({ title }) => searchable(title)))
+  // One that was saved is in the household's own list already.
+  const others = builtIn.filter(({ title }) => !titles.has(searchable(title)))
+  return [...rank(own, items, day), ...rank(others, items, day)].map(({ recipe }) => recipe).slice(0, MOST_CAKES)
 }

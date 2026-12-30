@@ -30,6 +30,7 @@ test('the recipe form is checked and empty rows are left out', () => {
     p_time_minutes: 20,
     p_servings: null,
     p_ingredients: [{ name: 'Rice', quantity: 2.5, unit: 'cup' }],
+    p_is_cake: false,
     p_steps: [{ instruction: 'Boil', timer_seconds: 90 }],
   })
   expect(readRecipe(form({}), [{ ...empty, name: 'Salt', unit: 'to_taste' }], [])).toMatchObject({

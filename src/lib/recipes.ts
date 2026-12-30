@@ -14,6 +14,7 @@ export interface RecipeSummary {
   id: string
   title: string
   time_minutes: number | null
+  is_cake: boolean
   ingredients: { name: string; quantity: number | null; unit: RecipeUnit }[]
   /** One row when this person marked it, otherwise none. Other people's are not visible. */
   favorites: { user_id: string }[]
@@ -32,7 +33,7 @@ export const listRecipes = () =>
   db()
     .from('recipes')
     .select(
-      'id, title, time_minutes, ingredients:recipe_ingredients(name, quantity, unit), ' +
+      'id, title, time_minutes, is_cake, ingredients:recipe_ingredients(name, quantity, unit), ' +
         'favorites:recipe_favorites(user_id)',
     )
     .order('position', { referencedTable: 'ingredients' })
@@ -43,7 +44,7 @@ export const getRecipe = (id: string) =>
   db()
     .from('recipes')
     .select(
-      'id, title, photo_path, time_minutes, servings, source_url, source_platform, ' +
+      'id, title, photo_path, time_minutes, is_cake, servings, source_url, source_platform, ' +
         'ingredients:recipe_ingredients(id, name, quantity, unit), ' +
         'steps:recipe_steps(id, instruction, timer_seconds), favorites:recipe_favorites(user_id)',
     )
@@ -130,6 +131,7 @@ export function readRecipe(values: FormData, ingredients: IngredientInput[], ste
     p_servings: servings,
     p_source_url: link?.url ?? null,
     p_source_platform: link?.platform ?? null,
+    p_is_cake: values.has('cake'),
     p_ingredients: rows,
     p_steps: timed,
   }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { TextKey } from '../i18n/en.ts'
+import type { BuiltInCake } from '../lib/cakes.ts'
 import type { Item } from '../lib/pantry.ts'
 import type { RecipeSummary } from '../lib/recipes.ts'
 import { matchRecipe } from '../lib/suggest.ts'
@@ -8,7 +9,7 @@ import { useSettings } from '../settings.tsx'
 import { FavoriteButton } from './FavoriteButton.tsx'
 
 interface Props {
-  recipes: RecipeSummary[]
+  recipes: (RecipeSummary | BuiltInCake)[]
   /** What is at home, to say what is missing. Left out while it loads. */
   items?: Item[]
   reload: () => Promise<void>
@@ -28,15 +29,17 @@ export function RecipeList({ recipes, items, reload }: Props) {
       <ul className="items">
         {recipes.map((recipe) => (
           <li className="card row" key={recipe.id}>
-            <Link to={`/recipes/${recipe.id}`} state={{ back: pathname + search }}>
+            <Link to={`/${'favorites' in recipe ? 'recipes' : 'cakes'}/${recipe.id}`} state={{ back: pathname + search }}>
               <bdi className="name">{recipe.title}</bdi>
               <small>
                 <About recipe={recipe} items={items} />
               </small>
             </Link>
-            <div className="icons">
-              <FavoriteButton recipe={recipe} reload={reload} onError={setError} />
-            </div>
+            {'favorites' in recipe && (
+              <div className="icons">
+                <FavoriteButton recipe={recipe} reload={reload} onError={setError} />
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -45,7 +48,7 @@ export function RecipeList({ recipes, items, reload }: Props) {
 }
 
 /** "15 min · All in stock", or what is missing. */
-function About({ recipe, items }: { recipe: RecipeSummary; items?: Item[] }) {
+function About({ recipe, items }: { recipe: RecipeSummary | BuiltInCake; items?: Item[] }) {
   const { t, language } = useSettings()
   const names = (list: string[]) => list.join(language === 'ar' ? '، ' : ', ')
   const parts: string[] = []

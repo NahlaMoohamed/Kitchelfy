@@ -3,10 +3,11 @@ import { ItemList } from '../components/ItemList.tsx'
 import { RecipeList } from '../components/RecipeList.tsx'
 import type { TextKey } from '../i18n/en.ts'
 import { isBirthday } from '../lib/birthday.ts'
+import { builtInCakes } from '../lib/cakes.ts'
 import { freshness } from '../lib/expiry.ts'
 import { listItems } from '../lib/pantry.ts'
 import { listRecipes } from '../lib/recipes.ts'
-import { suggest } from '../lib/suggest.ts'
+import { suggest, suggestCakes } from '../lib/suggest.ts'
 import { useList } from '../lib/useList.ts'
 import { useSession } from '../session.tsx'
 import { useSettings } from '../settings.tsx'
@@ -17,7 +18,7 @@ function greeting(hour: number): TextKey {
 }
 
 export function Home() {
-  const { t } = useSettings()
+  const { t, language } = useSettings()
   const { profile, birthday } = useSession()
   const celebrate = Boolean(birthday && isBirthday(birthday))
   const hello = t(celebrate ? 'home.birthday' : greeting(new Date().getHours()))
@@ -26,7 +27,8 @@ export function Home() {
   const soon = items?.filter((item) => freshness(item.expiry_date) !== 'fine')
   // An extra: if it can't load, Home simply leaves it out.
   const { rows: recipes, reload: reloadRecipes } = useList(listRecipes)
-  const tonight = items && recipes && suggest(recipes, items).slice(0, 1)
+  const tonight = items && recipes && suggest(celebrate ? recipes.filter((recipe) => !recipe.is_cake) : recipes, items).slice(0, 1)
+  const cakes = celebrate && items && recipes && suggestCakes(recipes, builtInCakes(language), items)
 
   return (
     <>
@@ -37,6 +39,12 @@ export function Home() {
       <Link to="/add" state={{ back: '/' }} className="primary">
         {t('item.add')}
       </Link>
+      {cakes && (
+        <>
+          <h2>{t('home.cakes')}</h2>
+          <RecipeList recipes={cakes} items={items} reload={reloadRecipes} />
+        </>
+      )}
       <h2>{t('home.useSoon')}</h2>
       {error && (
         <p role="alert" className="error">

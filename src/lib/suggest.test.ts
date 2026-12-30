@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { Item, Unit } from './pantry.ts'
 import type { RecipeUnit } from './recipes.ts'
-import { convert, matchRecipe, stockOf, suggest } from './suggest.ts'
+import { convert, matchRecipe, stockOf, suggest, suggestCakes } from './suggest.ts'
 
 const day = '2026-12-30'
 const item = (name: string, quantity: number, unit: Unit, expiry_date: string | null = null): Item => ({
@@ -60,4 +60,13 @@ test('water is always at home', () => {
   const soup = [need('Water', 1, 'l'), need('Lentils', 200, 'g')]
   expect(matchRecipe(soup, [], day)).toMatchObject({ missing: ['Lentils'], share: 0 })
   expect(matchRecipe(soup, [item('Lentils', 1, 'kg')], day).share).toBe(1)
+})
+
+test('birthday cakes are the own ones first, without a second copy of a saved one', () => {
+  const own = (title: string, is_cake: boolean) => ({ title, is_cake, ingredients: [need('Flour', 1, 'kg')] })
+  const builtIn = ['Chocolate', 'Lemon', 'Basbousa'].map((title) => ({ title, ingredients: [need('Egg', 1, 'piece')] }))
+  const titles = (recipes: ReturnType<typeof own>[]) =>
+    suggestCakes(recipes, builtIn, [item('Egg', 6, 'piece')], day).map(({ title }) => title)
+  expect(titles([own('Soup', false)])).toEqual(['Basbousa', 'Chocolate', 'Lemon'])
+  expect(titles([own('Carrot', true), own('chocolate', true)])).toEqual(['Carrot', 'chocolate', 'Basbousa'])
 })
