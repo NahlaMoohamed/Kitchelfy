@@ -157,4 +157,6 @@ export const ar: Record<TextKey, string> = {
   'category.spices_sauces': 'توابل وصلصات',
   'category.baking': 'مستلزمات الخبز',
   'category.other': 'أخرى',
+  'error.emailSender': 'تعذّر إرسال البريد الإلكتروني. يجب التحقق من إعدادات مُرسل البريد في Supabase.',
+  'error.settings': 'تعذّر على التطبيق الوصول إلى قاعدة بياناته. يجب التحقق من إعدادات Supabase.',
 }

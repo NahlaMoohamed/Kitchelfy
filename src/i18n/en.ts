@@ -155,6 +155,8 @@ export const en = {
   'category.spices_sauces': 'Spices and sauces',
   'category.baking': 'Baking',
   'category.other': 'Other',
+  'error.emailSender': 'The email could not be sent. The app\'s email sender settings in Supabase need checking.',
+  'error.settings': 'The app cannot reach its database. Its Supabase settings need checking.',
 }
 
 export type TextKey = keyof typeof en

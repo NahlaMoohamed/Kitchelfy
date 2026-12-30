@@ -29,7 +29,12 @@ const known: Record<string, TextKey> = {
 export function errorText(error: { code?: string; name?: string; message?: string }): TextKey {
   const text = known[error.code ?? ''] ?? known[error.message ?? '']
   if (text) return text
+  const message = error.message ?? ''
+  // Supabase gives these two no code of their own.
+  if (/^error sending .*email/i.test(message)) return 'error.emailSender'
+  if (/api key|requested path is invalid/i.test(message)) return 'error.settings'
   const offline =
-    error.name === 'AuthRetryableFetchError' || /failed to fetch|load failed|networkerror/i.test(error.message ?? '')
+    error.name === 'AuthRetryableFetchError' || /failed to fetch|load failed|networkerror/i.test(message)
+  if (!offline) console.error(error)
   return offline ? 'error.connection' : 'error.unknown'
 }
