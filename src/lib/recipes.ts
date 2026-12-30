@@ -1,0 +1,132 @@
+import type { TextKey } from '../i18n/en.ts'
+import { errorText } from './errors.ts'
+import { readNumber } from './numbers.ts'
+import { UNITS, type Unit } from './pantry.ts'
+import { db } from './supabase.ts'
+
+export const RECIPE_UNITS = [...UNITS, 'to_taste'] as const
+export type RecipeUnit = Unit | 'to_taste'
+
+type Platform = 'instagram' | 'youtube' | 'other'
+
+export interface RecipeSummary {
+  id: string
+  title: string
+  time_minutes: number | null
+}
+
+export interface Recipe extends RecipeSummary {
+  servings: number | null
+  source_url: string | null
+  source_platform: Platform | null
+  ingredients: { id: string; name: string; quantity: number | null; unit: RecipeUnit }[]
+  steps: { id: string; instruction: string; timer_seconds: number | null }[]
+}
+
+export const listRecipes = () =>
+  db()
+    .from('recipes')
+    .select('id, title, time_minutes')
+    .order('created_at', { ascending: false })
+    .overrideTypes<RecipeSummary[], { merge: false }>()
+
+export const getRecipe = (id: string) =>
+  db()
+    .from('recipes')
+    .select(
+      'id, title, time_minutes, servings, source_url, source_platform, ' +
+        'ingredients:recipe_ingredients(id, name, quantity, unit), ' +
+        'steps:recipe_steps(id, instruction, timer_seconds)',
+    )
+    .eq('id', id)
+    .order('position', { referencedTable: 'ingredients' })
+    .order('step_no', { referencedTable: 'steps' })
+    .overrideTypes<Recipe[], { merge: false }>()
+
+/** One ingredient as typed in the form. */
+export interface IngredientInput {
+  name: string
+  quantity: string
+  unit: RecipeUnit
+}
+
+export interface StepInput {
+  instruction: string
+  timer_seconds: number | null
+}
+
+/**
+ * Finds the link in what was pasted, which may have words around it, and says
+ * where it leads. Returns null when there is no usable link.
+ */
+export function readLink(text: string): { url: string; platform: Platform } | null {
+  const found = /https?:\/\/\S+/i.exec(text)?.[0] ?? text.trim()
+  try {
+    const url = new URL(/^https?:\/\//i.test(found) ? found : `https://${found}`)
+    if (!url.hostname.includes('.') || /\s/.test(found)) return null
+    url.protocol = 'https:'
+    const on = (...sites: string[]) =>
+      sites.some((site) => url.hostname === site || url.hostname.endsWith(`.${site}`))
+    const platform = on('instagram.com', 'instagr.am')
+      ? 'instagram'
+      : on('youtube.com', 'youtu.be')
+        ? 'youtube'
+        : 'other'
+    return { url: url.href, platform }
+  } catch {
+    return null
+  }
+}
+
+/** Turns the form into what the database function expects, or a text saying what to fix. */
+export function readRecipe(values: FormData, ingredients: IngredientInput[], steps: StepInput[]) {
+  const text = (name: string) => String(values.get(name) ?? '').trim()
+  // Whole numbers that fit the database column. Empty is allowed.
+  const whole = (name: string) => (text(name) ? readNumber(text(name)) : null)
+  const time = whole('time')
+  const servings = whole('servings')
+  const bad = (name: string, number: number | null) =>
+    text(name) !== '' && (number === null || !Number.isInteger(number) || number < 1 || number > 9999)
+  if (bad('time', time) || bad('servings', servings)) return 'recipe.badNumber' satisfies TextKey
+
+  const link = text('link') ? readLink(text('link')) : null
+  if (text('link') && !link) return 'recipe.badLink' satisfies TextKey
+
+  const rows = []
+  for (const { name, quantity, unit } of ingredients) {
+    // Rows that were never filled in are left out.
+    if (!name.trim() && !quantity.trim()) continue
+    if (!name.trim()) return 'recipe.needsName' satisfies TextKey
+    const amount = unit === 'to_taste' ? null : readNumber(quantity)
+    if (unit !== 'to_taste' && (amount === null || amount < 0.001)) return 'recipe.badQuantity' satisfies TextKey
+    rows.push({ name: name.trim(), quantity: amount, unit })
+  }
+  return {
+    p_title: text('title'),
+    p_time_minutes: time,
+    p_servings: servings,
+    p_source_url: link?.url ?? null,
+    p_source_platform: link?.platform ?? null,
+    p_ingredients: rows,
+    p_steps: steps.filter((step) => step.instruction.trim()),
+  }
+}
+
+/** Saves a new recipe, or replaces the one with this id. Returns its id, or the text to show. */
+export async function saveRecipe(
+  householdId: string,
+  id: string | null,
+  recipe: Exclude<ReturnType<typeof readRecipe>, TextKey>,
+): Promise<{ id: string } | { failed: TextKey }> {
+  const { data, error } = await db().rpc('save_recipe', {
+    p_household_id: householdId,
+    p_recipe_id: id,
+    ...recipe,
+  })
+  return error ? { failed: errorText(error) } : { id: data as string }
+}
+
+export async function deleteRecipe(id: string): Promise<TextKey | null> {
+  const { error } = await db().from('recipes').delete().eq('id', id)
+  return error && errorText(error)
+}

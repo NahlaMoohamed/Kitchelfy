@@ -12,6 +12,8 @@ import { EditItem } from './screens/EditItem.tsx'
 import { Home } from './screens/Home.tsx'
 import { Locations } from './screens/Locations.tsx'
 import { Pantry } from './screens/Pantry.tsx'
+import { EditRecipe, NewRecipe, Recipe } from './screens/Recipe.tsx'
+import { Recipes } from './screens/Recipes.tsx'
 import { AlreadyIn, Welcome } from './screens/Welcome.tsx'
 import { SessionProvider, useSession } from './session.tsx'
 import { SettingsProvider, useSettings } from './settings.tsx'
@@ -93,6 +95,10 @@ function SignedIn() {
               <Route path="/pantry" element={<Pantry />} />
               <Route path="/add" element={<AddItem />} />
               <Route path="/items/:id" element={<EditItem />} />
+              <Route path="/recipes" element={<Recipes />} />
+              <Route path="/recipes/new" element={<NewRecipe />} />
+              <Route path="/recipes/:id" element={<Recipe />} />
+              <Route path="/recipes/:id/edit" element={<EditRecipe />} />
               <Route path="/locations" element={<Locations />} />
               <Route path="/join" element={<AlreadyIn />} />
               <Route path="*" element={<Navigate to="/" replace />} />
