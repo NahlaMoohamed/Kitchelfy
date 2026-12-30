@@ -607,3 +607,57 @@ dialog p {
   color: var(--muted);
   font-size: 0.8125rem;
 }
+
+.photo,
+.photo-box {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--line);
+}
+
+/* Holds the space while the photo loads, so the page doesn't jump. */
+.photo {
+  aspect-ratio: 4 / 3;
+}
+
+.photo img,
+.photo-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.field .photo-box {
+  position: relative;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.photo-box img {
+  aspect-ratio: 4 / 3;
+}
+
+.photo-box span {
+  padding: 12px;
+}
+
+/* Covers the box, so it can still be reached with a keyboard. */
+.photo-box input[type='file'] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.photo-box:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

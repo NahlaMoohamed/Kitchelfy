@@ -2,6 +2,7 @@ import type { TextKey } from '../i18n/en.ts'
 import { errorText } from './errors.ts'
 import { readNumber } from './numbers.ts'
 import { UNITS, type Unit } from './pantry.ts'
+import { removePhoto, uploadPhoto } from './photos.ts'
 import { db } from './supabase.ts'
 
 export const RECIPE_UNITS = [...UNITS, 'to_taste'] as const
@@ -16,6 +17,7 @@ export interface RecipeSummary {
 }
 
 export interface Recipe extends RecipeSummary {
+  photo_path: string | null
   servings: number | null
   source_url: string | null
   source_platform: Platform | null
@@ -34,7 +36,7 @@ export const getRecipe = (id: string) =>
   db()
     .from('recipes')
     .select(
-      'id, title, time_minutes, servings, source_url, source_platform, ' +
+      'id, title, photo_path, time_minutes, servings, source_url, source_platform, ' +
         'ingredients:recipe_ingredients(id, name, quantity, unit), ' +
         'steps:recipe_steps(id, instruction, timer_seconds)',
     )
@@ -126,7 +128,29 @@ export async function saveRecipe(
   return error ? { failed: errorText(error) } : { id: data as string }
 }
 
-export async function deleteRecipe(id: string): Promise<TextKey | null> {
-  const { error } = await db().from('recipes').delete().eq('id', id)
+/** Puts a new photo on a saved recipe, or takes it off with null. */
+export async function savePhoto(
+  householdId: string,
+  id: string,
+  oldPath: string | null,
+  photo: Blob | null,
+): Promise<TextKey | null> {
+  let path: string | null = null
+  if (photo) {
+    const uploaded = await uploadPhoto(householdId, photo)
+    if ('failed' in uploaded) return uploaded.failed
+    path = uploaded.path
+  }
+  const { error } = await db().from('recipes').update({ photo_path: path }).eq('id', id)
+  // Whichever photo the recipe doesn't use now can go.
+  const unused = error ? path : oldPath
+  if (unused) await removePhoto(unused)
   return error && errorText(error)
+}
+
+export async function deleteRecipe({ id, photo_path }: Recipe): Promise<TextKey | null> {
+  const { error } = await db().from('recipes').delete().eq('id', id)
+  if (error) return errorText(error)
+  if (photo_path) await removePhoto(photo_path)
+  return null
 }

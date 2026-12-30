@@ -4,6 +4,7 @@ import { BackLink } from '../components/BackLink.tsx'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { RecipeForm } from '../components/RecipeForm.tsx'
 import { unitText } from '../lib/pantry.ts'
+import { usePhotoLink } from '../lib/photos.ts'
 import { deleteRecipe, getRecipe, type Recipe as RecipeDetails } from '../lib/recipes.ts'
 import { useList } from '../lib/useList.ts'
 import { useSettings } from '../settings.tsx'
@@ -30,6 +31,7 @@ function useRecipe() {
 export function Recipe() {
   const { t } = useSettings()
   const { id, recipe, message } = useRecipe()
+  const photo = usePhotoLink(recipe?.photo_path)
   return (
     <>
       <BackLink to="/recipes" />
@@ -39,6 +41,7 @@ export function Recipe() {
           <h1>
             <bdi>{recipe.title}</bdi>
           </h1>
+          {recipe.photo_path && <div className="photo">{photo && <img src={photo} alt={recipe.title} />}</div>}
           <About recipe={recipe} />
           {recipe.source_url && (
             <a className="secondary" href={recipe.source_url} target="_blank" rel="noreferrer">
@@ -136,7 +139,7 @@ function EditForm({ loaded }: { loaded: RecipeDetails }) {
         label="recipe.delete"
         question={t('recipe.deleteAsk', { name: recipe.title })}
         onConfirm={async () => {
-          const failed = await deleteRecipe(recipe.id)
+          const failed = await deleteRecipe(recipe)
           if (!failed) await navigate('/recipes', { replace: true })
           return failed
         }}
