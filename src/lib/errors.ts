@@ -12,6 +12,7 @@ const known: Record<string, TextKey> = {
   over_email_send_rate_limit: 'error.tooMany',
   over_request_rate_limit: 'error.tooMany',
   otp_expired: 'error.linkExpired',
+  23505: 'error.nameTaken', // the database's code for a duplicate
   // From our own database functions, which send these as the message.
   invalid_invite: 'error.invite',
   already_in_household: 'household.alreadyIn',

@@ -57,6 +57,7 @@ export const en = {
   'error.unknown': 'Something went wrong. Please try again.',
   'setup.title': 'Setup is not finished',
   'setup.help': 'The app is not connected to its database yet. Add the two Supabase settings to the hosting project, then deploy again.',
+  'common.back': 'Back',
   'common.retry': 'Try again',
   'household.title': 'Our household',
   'household.createTitle': 'Start a household',
@@ -104,6 +105,16 @@ export const en = {
   'error.invite': 'That code is not valid. It may have been used, cancelled or expired. Ask for a new one.',
   'error.ownerOnly': 'Only the owner can do this.',
   'error.changed': 'Something changed on another phone. Check and try again.',
+  'locations.title': 'Locations',
+  'locations.help': 'The places where you keep food, such as the fridge door or top shelf.',
+  'locations.empty': 'No locations yet.',
+  'locations.name': 'Location name',
+  'locations.new': 'New location',
+  'locations.add': 'Add location',
+  'locations.edit': 'Edit',
+  'locations.delete': 'Delete',
+  'locations.deleteAsk': 'Items in {name} stay in the pantry, without a location.',
+  'error.nameTaken': 'That name is already used.',
 }
 
 export type TextKey = keyof typeof en
