@@ -92,10 +92,6 @@ Each step is one pull request, with its own instructions for testing in the brow
 
 ## Queue
 
-Asked for by Nahla:
-
-- On a birthday, suggest cake recipes. This needs the recipes from Phase 2.
-
 Suggested, waiting for a decision:
 
 - Data export, because free Supabase projects have no automatic backups.

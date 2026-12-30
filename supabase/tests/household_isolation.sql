@@ -14,11 +14,13 @@ declare
   amal constant uuid := gen_random_uuid(); -- member of household A
   bob  constant uuid := gen_random_uuid(); -- owner of household B, the attacker
   cora constant uuid := gen_random_uuid(); -- signed in, no household
+  dan  constant uuid := gen_random_uuid(); -- has not confirmed the email address
   house_a uuid;
   house_b uuid;
   loc_a uuid; store_a uuid; product_a uuid; purchase_a uuid; line_a uuid; item_a uuid;
   recipe_a uuid; product_b uuid; item_b uuid; recipe_b uuid;
   open_code text; old_code text; amal_code text;
+  cora_invite uuid; dan_invite uuid; other_invite uuid; old_invite uuid;
   before_attack text;
   after_attack text;
   results text[] := '{}';   -- survives the rollback below
@@ -38,7 +40,9 @@ begin
     values (ann, ann || '@example.test', 'authenticated', 'authenticated'),
            (amal, amal || '@example.test', 'authenticated', 'authenticated'),
            (bob, bob || '@example.test', 'authenticated', 'authenticated'),
-           (cora, cora || '@example.test', 'authenticated', 'authenticated');
+           (cora, cora || '@example.test', 'authenticated', 'authenticated'),
+           (dan, dan || '@example.test', 'authenticated', 'authenticated');
+    update auth.users set email_confirmed_at = now() where id in (ann, amal, bob, cora);
 
     set local role authenticated;
     perform set_config('request.jwt.claims', json_build_object('sub', ann, 'role', 'authenticated')::text, true);
@@ -46,6 +50,7 @@ begin
     amal_code := public.create_invite(house_a, 'Amal');
     open_code := public.create_invite(house_a);
     old_code := public.create_invite(house_a);
+    old_invite := public.create_email_invite(house_a, cora || '@example.test');
     select id into loc_a from public.locations where household_id = house_a and name = 'Fridge';
     item_a := public.add_pantry_item(house_a, 'Milk', 'dairy_eggs', 1, 'l', loc_a,
                                      current_date + 2, 7.50, 'Corner shop', current_date);
@@ -79,6 +84,16 @@ begin
     reset role;
     update public.invites set expires_at = now() - interval '1 minute'
     where code_hash = encode(sha256(convert_to(replace(old_code, '-', ''), 'UTF8')), 'hex');
+    -- Moved to another address, so that the next invite doesn't replace it.
+    update public.invites set expires_at = now() - interval '1 minute', email = 'old@example.test'
+    where id = old_invite;
+    set local role authenticated;
+    perform set_config('request.jwt.claims', json_build_object('sub', ann, 'role', 'authenticated')::text, true);
+    cora_invite := public.create_email_invite(house_a, ' ' || upper(cora || '@example.test'));
+    dan_invite := public.create_email_invite(house_a, dan || '@example.test');
+    other_invite := public.create_email_invite(house_a, 'other@example.test');
+    reset role;
+    update public.invites set email = cora || '@example.test' where id = old_invite;
 
     -- Every table in the public schema must be protected ---------------------
     for c in
@@ -254,6 +269,21 @@ begin
         (cora, 'join with an expired code', 'P0001', format('select public.redeem_invite(%L)', old_code)),
         (cora, 'join with a made-up code', 'P0001', format('select public.redeem_invite(%L)', 'AAAAA-AAAAA')),
 
+        (cora, 'accept an email invite for someone else', 'P0001',
+          format('select public.accept_invite(%L)', other_invite)),
+        (cora, 'accept an expired email invite', 'P0001', format('select public.accept_invite(%L)', old_invite)),
+        (cora, 'see email invites for someone else or expired ones', '42501',
+          format('select 1 from public.my_invites() where id <> %L', cora_invite)),
+        (dan, 'see an invite before confirming the address', '42501', 'select 1 from public.my_invites()'),
+        (dan, 'accept an invite before confirming the address', 'P0001',
+          format('select public.accept_invite(%L)', dan_invite)),
+        (bob, 'see the email invites of household A', '42501', 'select 1 from public.my_invites()'),
+        (bob, 'read the invited addresses of household A', '42501', 'select email from public.invites'),
+        (bob, 'invite an address to household A', 'P0001',
+          format('select public.create_email_invite(%L, %L)', house_a, 'x@example.test')),
+        (amal, 'invite an address as a member', 'P0001',
+          format('select public.create_email_invite(%L, %L)', house_a, 'x@example.test')),
+
         (amal, 'invite people as a member', 'P0001', format('select public.create_invite(%L)', house_a)),
         (amal, 'remove the owner as a member', 'P0001', format('select public.remove_member(%L, %L)', house_a, ann)),
         (amal, 'make themselves owner', '42501',
@@ -344,6 +374,12 @@ begin
     select count(*) into n from public.pantry_items where household_id = house_a;
     results := results || format('%s|a removed member loses access at once|%s visible',
                                  case when n = 0 then 'PASS' else 'FAIL' end, n);
+
+    perform set_config('request.jwt.claims', json_build_object('sub', cora, 'role', 'authenticated')::text, true);
+    perform public.accept_invite(cora_invite);
+    select count(*) into n from public.pantry_items where household_id = house_a;
+    results := results || format('%s|someone invited by email can join with that address|%s visible',
+                                 case when n > 0 then 'PASS' else 'FAIL' end, n);
     reset role;
 
     raise exception using errcode = 'KT000', message = 'roll back the test data';
@@ -353,7 +389,7 @@ begin
       results := results || format('FAIL|the test stopped early|%s %s', sqlstate, replace(sqlerrm, '|', '/'));
   end;
 
-  select count(*) into n from auth.users where id in (ann, amal, bob, cora);
+  select count(*) into n from auth.users where id in (ann, amal, bob, cora, dan);
   results := results || format('%s|all test data was rolled back|%s test logins left',
                                case when n = 0 then 'PASS' else 'FAIL' end, n);
 

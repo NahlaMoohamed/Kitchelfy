@@ -680,8 +680,10 @@ dialog p {
   fill: currentColor;
 }
 
+/* Shrinks on small phones, so that the buttons beside it fit. */
 .field .minutes {
-  width: 150px;
+  flex: 0 1 150px;
+  min-width: 0;
 }
 
 .cook-step {
@@ -802,4 +804,18 @@ details[open] summary {
 
 .turn:disabled {
   opacity: 0.3;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.numbered {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 22px;
 }

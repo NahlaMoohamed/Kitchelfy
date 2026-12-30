@@ -2,8 +2,9 @@ import { useNavigate } from 'react-router'
 import { Field, Form } from '../components/Form.tsx'
 import { useHouseholdState } from '../household.tsx'
 import { errorText } from '../lib/errors.ts'
-import { forgetInvite, savedInvite } from '../lib/invite.ts'
+import { forgetInvite, listMyInvites, savedInvite } from '../lib/invite.ts'
 import { db } from '../lib/supabase.ts'
+import { useList } from '../lib/useList.ts'
 import { useSession } from '../session.tsx'
 import { useSettings } from '../settings.tsx'
 
@@ -14,6 +15,7 @@ export function Welcome() {
   const { user } = useSession()
   const navigate = useNavigate()
   const code = savedInvite()
+  const { rows: invites, error: invitesError } = useList(listMyInvites)
 
   async function enter() {
     forgetInvite()
@@ -24,7 +26,7 @@ export function Welcome() {
   const join = (
     <section className="card" key="join">
       <h2>{t('household.joinTitle')}</h2>
-      <p className="empty">{t('household.joinHelp')}</p>
+      <p className="empty">{t(code ? 'household.joinReady' : 'household.joinHelp')}</p>
       <Form
         submit="household.join"
         onSubmit={async (values) => {
@@ -73,10 +75,31 @@ export function Welcome() {
     </section>
   )
 
+  const invited = invites?.map(({ id, household_name, invited_by }) => (
+    <section className="card" key={id}>
+      <h2>{t('household.invitedTo', { household: household_name })}</h2>
+      <p className="empty">
+        {t('household.invitedBy', { name: invited_by || t('household.someone') })}
+      </p>
+      <Form
+        submit="household.join"
+        onSubmit={async () => {
+          const { error } = await db().rpc('accept_invite', { p_invite_id: id })
+          if (error) return errorText(error)
+          await enter()
+          return null
+        }}
+      />
+    </section>
+  ))
+  // Waits for the invites, so that nothing moves just as someone taps.
+  if (!invites && !invitesError) return <p className="empty">{t('common.loading')}</p>
+
   // Someone who followed an invite link sees joining first.
   return (
     <>
       <p className="logged-in">{t('account.loggedInAs', { email: user?.email ?? '' })}</p>
+      {invited}
       {code ? [join, create] : [create, join]}
     </>
   )

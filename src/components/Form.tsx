@@ -20,7 +20,7 @@ interface FormProps {
   submit: TextKey
   /** Returns the text to show when it fails. */
   onSubmit: (values: FormData) => Promise<TextKey | null>
-  children: ReactNode
+  children?: ReactNode
 }
 
 export function Form({ submit, onSubmit, children }: FormProps) {

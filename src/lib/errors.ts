@@ -15,6 +15,7 @@ const known: Record<string, TextKey> = {
   23505: 'error.nameTaken', // the database's code for a duplicate
   // From our own database functions, which send these as the message.
   invalid_invite: 'error.invite',
+  already_member: 'error.alreadyMember',
   already_in_household: 'household.alreadyIn',
   owner_only: 'error.ownerOnly',
   transfer_ownership_first: 'household.ownerMustHandOver',
