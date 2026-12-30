@@ -48,6 +48,25 @@ export const listItems = () =>
     .order('created_at')
     .overrideTypes<Item[], { merge: false }>()
 
+/** An item with its purchase, for the edit screen. */
+export interface ItemDetails extends Item {
+  line: {
+    price_aed: number | null
+    purchase: { purchased_on: string; store: { name: string } | null }
+  } | null
+}
+
+export const getItem = (id: string) =>
+  db()
+    .from('pantry_items')
+    .select(
+      'id, quantity, unit, expiry_date, product:products(name, category), location:locations(id, name), ' +
+        'line:purchase_lines(price_aed, purchase:purchases(purchased_on, store:stores(name)))',
+    )
+    .eq('id', id)
+    .eq('status', 'active')
+    .overrideTypes<ItemDetails[], { merge: false }>()
+
 export const listProducts = () =>
   db().from('products').select('name, category').order('name').overrideTypes<Item['product'][], { merge: false }>()
 
@@ -79,5 +98,23 @@ export async function addItem(householdId: string, values: FormData): Promise<Te
   const item = readItem(values)
   if (typeof item === 'string') return item
   const { error } = await db().rpc('add_pantry_item', { p_household_id: householdId, ...item })
+  return error && errorText(error)
+}
+
+export async function updateItem(id: string, values: FormData): Promise<TextKey | null> {
+  const item = readItem(values)
+  if (typeof item === 'string') return item
+  const { error } = await db().rpc('update_pantry_item', { p_item_id: id, ...item })
+  return error && errorText(error)
+}
+
+/** Closes an item, or puts it back with "active". Its purchase history stays either way. */
+export async function setStatus(id: string, status: 'active' | 'used' | 'wasted'): Promise<TextKey | null> {
+  const { error } = await db().from('pantry_items').update({ status }).eq('id', id)
+  return error && errorText(error)
+}
+
+export async function deleteItem(id: string): Promise<TextKey | null> {
+  const { error } = await db().rpc('delete_pantry_item', { p_item_id: id })
   return error && errorText(error)
 }

@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { daysUntil, freshness, relativeDay, today } from './expiry.ts'
 import { readNumber } from './numbers.ts'
+import { searchable } from './search.ts'
 
 const day = '2026-12-30'
 
@@ -27,4 +28,10 @@ test('typed numbers are read, whatever the keyboard', () => {
   expect(readNumber(' 0,5 ')).toBe(0.5)
   expect(readNumber('٢٫٥')).toBe(2.5)
   for (const bad of ['', '1 L', '-1', '1.2.3', 'abc']) expect(readNumber(bad)).toBeNull()
+})
+
+test('search ignores capitals and Arabic spelling variants', () => {
+  expect(searchable(' Fresh MILK')).toBe('fresh milk')
+  expect(searchable('أرُزّ')).toBe(searchable('ارز'))
+  expect(searchable('جبنة')).toBe(searchable('جبنه'))
 })

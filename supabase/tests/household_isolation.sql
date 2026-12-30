@@ -215,6 +215,8 @@ begin
           format('select public.add_pantry_item(%L, %L, %L, 1, %L)', house_a, 'x', 'other', 'l')),
         (bob, 'edit an item of household A through the app function', 'P0001',
           format('select public.update_pantry_item(%L, %L, %L, 1, %L)', item_a, 'x', 'other', 'l')),
+        (bob, 'delete an item of household A through the app function', 'P0001',
+          format('select public.delete_pantry_item(%L)', item_a)),
         (bob, 'join a second household', 'P0001',
           format('select public.redeem_invite(%L)', open_code)),
         (ann, 'read invite code hashes', '42501',
@@ -283,6 +285,12 @@ begin
       join public.purchase_lines l on l.id = i.purchase_line_id
       where i.id = item_a and i.closed_at is not null and l.price_aed = 7.50;
     results := results || format('%s|a member can mark an item used, and its purchase history stays|',
+                                 case when n = 1 then 'PASS' else 'FAIL' end);
+
+    perform public.delete_pantry_item(
+      public.add_pantry_item(house_a, 'Mistake', 'other', 1, 'pack', null, null, 99, null, current_date));
+    select count(*) into n from public.purchase_lines where household_id = house_a;
+    results := results || format('%s|deleting a mistake removes its price and nothing else|',
                                  case when n = 1 then 'PASS' else 'FAIL' end);
 
     perform set_config('request.jwt.claims', json_build_object('sub', ann, 'role', 'authenticated')::text, true);
