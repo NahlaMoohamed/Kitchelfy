@@ -1,10 +1,10 @@
 # Phase 1 plan
 
-This plan covers Phase 1 of [BRD.md](BRD.md). No app code is written until it is approved.
+This plan covers Phase 1 of [BRD.md](BRD.md). Nahla approved it on 30 December 2026, with every default below.
 
 ## Questions
 
-Each has a default. The default is used unless Nahla says otherwise.
+The defaults were approved.
 
 | # | Question | Default |
 | --- | --- | --- |
@@ -93,4 +93,4 @@ Lists refresh when the app is opened or returned to, so two phones stay in step 
 
 ## Keys
 
-The app needs the Supabase project URL and the *publishable* key. Both are safe in a browser because row-level security does the protecting. You will enter them in Cloudflare Pages in step 2. The secret key and the database password are never needed, so never paste them anywhere.
+The app needs the Supabase project URL and the *publishable* key. Both are safe in a browser because row-level security does the protecting. You will enter them in Cloudflare Pages in step 3. The secret key and the database password are never needed, so never paste them anywhere.
