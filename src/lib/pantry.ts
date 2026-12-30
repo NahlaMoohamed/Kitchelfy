@@ -23,10 +23,10 @@ export const CATEGORIES = [
 export type Unit = (typeof UNITS)[number]
 export type Category = (typeof CATEGORIES)[number]
 
-/** The unit as written after a quantity: "1 pack", "2 packs", "2 kg". */
+/** The unit as written after a quantity: "0.5 pack", "1 pack", "2 packs", "2 kg". */
 export function unitText(unit: Unit, quantity: number): TextKey {
   const counted = unit === 'piece' || unit === 'pack' || unit === 'cup'
-  return counted && quantity !== 1 ? `units.${unit}` : `unit.${unit}`
+  return counted && quantity > 1 ? `units.${unit}` : `unit.${unit}`
 }
 
 export interface Item {

@@ -225,6 +225,12 @@ begin
           format('select public.update_pantry_item(%L, %L, %L, 1, %L)', item_a, 'x', 'other', 'l')),
         (bob, 'delete an item of household A through the app function', 'P0001',
           format('select public.delete_pantry_item(%L)', item_a)),
+        (bob, 'add a recipe to household A through the app function', '42501',
+          format('select public.save_recipe(%L, null, %L, %L, %L)', house_a, 'x', '[]', '[]')),
+        (bob, 'edit a recipe of household A through the app function', 'P0001',
+          format('select public.save_recipe(%L, %L, %L, %L, %L)', house_b, recipe_a, 'x', '[]', '[]')),
+        (bob, 'delete a recipe of household A', '42501',
+          format('delete from public.recipes where id = %L', recipe_a)),
         (bob, 'join a second household', 'P0001',
           format('select public.redeem_invite(%L)', open_code)),
         (ann, 'read invite code hashes', '42501',
@@ -297,6 +303,16 @@ begin
       where i.id = item_a and i.closed_at is not null and l.price_aed = 7.50;
     results := results || format('%s|a member can mark an item used, and its purchase history stays|',
                                  case when n = 1 then 'PASS' else 'FAIL' end);
+
+    perform public.save_recipe(house_a, recipe_a, 'Better soup',
+      '[{"name": "Milk", "quantity": 2, "unit": "cup"}, {"name": "Salt", "quantity": null, "unit": "to_taste"}]',
+      '[{"instruction": "Heat"}, {"instruction": "Stir", "timer_seconds": 60}]');
+    select count(*) into n from public.recipes r
+      join public.recipe_ingredients i on i.recipe_id = r.id
+      join public.recipe_steps s on s.recipe_id = r.id
+      where r.id = recipe_a and r.title = 'Better soup';
+    results := results || format('%s|a member can replace a recipe with its ingredients and steps|',
+                                 case when n = 4 then 'PASS' else 'FAIL' end);
 
     perform public.delete_pantry_item(
       public.add_pantry_item(house_a, 'Mistake', 'other', 1, 'pack', null, null, 99, null, current_date));

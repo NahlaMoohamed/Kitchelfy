@@ -41,7 +41,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -173,7 +174,8 @@ form {
 
 /* 1rem or larger, or iPhones zoom in when the field is tapped. */
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   min-height: 46px;
   padding-inline: 12px;
@@ -203,7 +205,8 @@ form {
   color: var(--on-accent);
 }
 
-a.primary {
+a.primary,
+a.secondary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -220,7 +223,7 @@ a.primary {
 }
 
 .plain,
-main > a:not(.card, .primary) {
+main > a:not(.card, .primary, .secondary) {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -535,4 +538,72 @@ dialog p {
 .details dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* One ingredient or step in the recipe form. */
+.entry {
+  gap: 8px;
+  padding: 10px;
+}
+
+.entry .row {
+  gap: 4px;
+}
+
+.entry .icons {
+  justify-content: flex-end;
+  margin: 0;
+}
+
+.field textarea {
+  padding-block: 10px;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.field input:disabled,
+.icon:disabled {
+  opacity: 0.4;
+}
+
+.ingredients {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ingredients li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ingredients .muted {
+  flex: none;
+  max-width: 50%;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  white-space: pre-line;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }

@@ -22,6 +22,7 @@ const known: Record<string, TextKey> = {
   not_a_member: 'error.changed',
   last_member: 'error.changed',
   item_not_found: 'error.changed',
+  recipe_not_found: 'error.changed',
   purchase_date_required: 'item.needsDate',
 }
 
