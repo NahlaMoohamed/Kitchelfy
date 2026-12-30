@@ -1,27 +1,88 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { BottomNav } from './components/BottomNav.tsx'
+import { LanguageSelect } from './components/LanguageSelect.tsx'
 import { Logo } from './components/Logo.tsx'
 import { StatusBar } from './components/StatusBar.tsx'
+import { isConfigured } from './lib/supabase.ts'
 import { Account } from './screens/Account.tsx'
+import { ChoosePassword, ForgotPassword, Login, SignUp } from './screens/Auth.tsx'
 import { Home } from './screens/Home.tsx'
 import { Pantry } from './screens/Pantry.tsx'
-import { SettingsProvider } from './settings.tsx'
+import { SessionProvider, useSession } from './session.tsx'
+import { SettingsProvider, useSettings } from './settings.tsx'
+
+function Screens() {
+  const { t } = useSettings()
+  const { loading, user, choosingPassword } = useSession()
+
+  if (loading) {
+    return (
+      <main>
+        <Logo />
+        <p className="empty">{t('common.loading')}</p>
+      </main>
+    )
+  }
+
+  if (!user || choosingPassword) {
+    return (
+      <main>
+        <div className="setting auth-top">
+          <Logo />
+          <LanguageSelect />
+        </div>
+        {user ? (
+          <ChoosePassword />
+        ) : (
+          <Routes>
+            <Route path="/signup" element={<SignUp />} />
+            <Route path="/forgot" element={<ForgotPassword />} />
+            <Route path="*" element={<Login />} />
+          </Routes>
+        )}
+      </main>
+    )
+  }
+
+  return (
+    <>
+      <main>
+        <Logo />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/pantry" element={<Pantry />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <BottomNav />
+    </>
+  )
+}
+
+function NotConfigured() {
+  const { t } = useSettings()
+  return (
+    <main>
+      <Logo />
+      <h1>{t('setup.title')}</h1>
+      <p>{t('setup.help')}</p>
+    </main>
+  )
+}
 
 export function App() {
   return (
     <SettingsProvider>
       <BrowserRouter>
         <StatusBar />
-        <main>
-          <Logo />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/pantry" element={<Pantry />} />
-            <Route path="/account" element={<Account />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </main>
-        <BottomNav />
+        {isConfigured ? (
+          <SessionProvider>
+            <Screens />
+          </SessionProvider>
+        ) : (
+          <NotConfigured />
+        )}
       </BrowserRouter>
     </SettingsProvider>
   )

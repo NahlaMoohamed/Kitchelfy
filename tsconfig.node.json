@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "lib": ["ES2023"],
+    "lib": ["ES2023", "DOM"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "types": ["node"],
@@ -11,5 +11,5 @@
     "noEmit": true,
     "tsBuildInfoFile": "node_modules/.cache/node.tsbuildinfo"
   },
-  "include": ["vite.config.ts", "src/config/app.ts", "src/**/*.test.ts"]
+  "include": ["vite.config.ts", "src/config/app.ts", "src/config/checkKey.ts", "src/**/*.test.ts"]
 }

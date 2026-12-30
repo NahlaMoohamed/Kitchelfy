@@ -124,9 +124,108 @@ h2 {
 .setting select {
   min-height: 44px;
   border: 0;
-  background: var(--card);
+  background: transparent;
   color: var(--muted);
   font-weight: 400;
+}
+
+/* The list of choices needs its own background for dark mode on some browsers. */
+option {
+  background: var(--card);
+  color: var(--text);
+}
+
+.auth-top {
+  padding: 0;
+}
+
+main p {
+  margin: 0;
+}
+
+small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.error {
+  color: var(--warning);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* 1rem or larger, or iPhones zoom in when the field is tapped. */
+.field input {
+  width: 100%;
+  min-height: 46px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 1rem;
+}
+
+:root[dir='rtl'] .field input[dir='ltr'],
+:root[dir='rtl'] .sent-to {
+  text-align: right;
+}
+
+.primary,
+.secondary {
+  min-height: 48px;
+  padding-inline: 20px;
+  border: 1px solid var(--accent);
+  border-radius: 26px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.primary:disabled {
+  opacity: 0.6;
+}
+
+.secondary {
+  background: transparent;
+  color: var(--accent);
+}
+
+.plain,
+main > a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.plain {
+  flex: none;
 }
 
 .status-bar {
