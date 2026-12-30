@@ -22,15 +22,15 @@ test('the recipe form is checked and empty rows are left out', () => {
   const rice = { name: ' Rice ', quantity: '٢٫٥', unit: 'cup' } as const
   const empty = { name: '', quantity: '', unit: 'g' } as const
   const steps = [
-    { instruction: 'Boil', timer_seconds: null },
-    { instruction: ' ', timer_seconds: null },
+    { instruction: 'Boil', minutes: '1.5' },
+    { instruction: ' ', minutes: '' },
   ]
   expect(readRecipe(form({ title: 'Rice', time: '20' }), [rice, empty], steps)).toMatchObject({
     p_title: 'Rice',
     p_time_minutes: 20,
     p_servings: null,
     p_ingredients: [{ name: 'Rice', quantity: 2.5, unit: 'cup' }],
-    p_steps: [{ instruction: 'Boil' }],
+    p_steps: [{ instruction: 'Boil', timer_seconds: 90 }],
   })
   expect(readRecipe(form({}), [{ ...empty, name: 'Salt', unit: 'to_taste' }], [])).toMatchObject({
     p_ingredients: [{ name: 'Salt', quantity: null, unit: 'to_taste' }],
@@ -38,5 +38,7 @@ test('the recipe form is checked and empty rows are left out', () => {
   expect(readRecipe(form({}), [{ ...rice, quantity: '' }], [])).toBe('recipe.badQuantity')
   expect(readRecipe(form({}), [{ ...rice, name: '' }], [])).toBe('recipe.needsName')
   expect(readRecipe(form({ time: '1.5' }), [], [])).toBe('recipe.badNumber')
+  for (const minutes of ['0', 'ten', '9999'])
+    expect(readRecipe(form({}), [], [{ instruction: 'Boil', minutes }])).toBe('recipe.badTimer')
   expect(readRecipe(form({ link: 'cake' }), [], [])).toBe('recipe.badLink')
 })

@@ -230,6 +230,20 @@ export const en = {
   'recipe.isMissing': 'Missing',
   'recipe.isShort': 'Not enough',
   'recipe.isCheck': 'Check the amount',
+  'cook.start': 'Start cooking',
+  'cook.stepOf': 'Step {number} of {count}',
+  'cook.previous': 'Previous',
+  'cook.next': 'Next',
+  'cook.finish': 'Finish',
+  'cook.startTimer': 'Start a timer: {number} min',
+  'cook.stopTimer': 'Stop',
+  'cook.timeUp': 'Time is up',
+  'cook.ok': 'OK',
+  'cook.done': 'Enjoy your meal!',
+  'cook.usedUp': 'This recipe uses these pantry items. Tap the tick on anything you used up.',
+  'recipe.timer': 'Timer, minutes',
+  'recipe.timerFor': 'Timer for step {number}, in minutes',
+  'recipe.badTimer': 'Enter each timer in minutes, such as 10, or leave it empty.',
 }
 
 export type TextKey = keyof typeof en

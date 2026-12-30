@@ -61,8 +61,14 @@ export interface IngredientInput {
 
 export interface StepInput {
   instruction: string
-  timer_seconds: number | null
+  /** The timer, in minutes. Empty for none. */
+  minutes: string
 }
+
+const MOST_MINUTES = 24 * 60
+
+/** Seconds as minutes, for showing and editing. */
+export const minutesOf = (seconds: number) => Number((seconds / 60).toFixed(3))
 
 /**
  * Finds the link in what was pasted, which may have words around it, and says
@@ -110,6 +116,14 @@ export function readRecipe(values: FormData, ingredients: IngredientInput[], ste
     if (unit !== 'to_taste' && (amount === null || amount < 0.001)) return 'recipe.badQuantity' satisfies TextKey
     rows.push({ name: name.trim(), quantity: amount, unit })
   }
+  const timed = []
+  for (const { instruction, minutes } of steps) {
+    if (!instruction.trim()) continue
+    const time = minutes.trim() ? readNumber(minutes) : null
+    const seconds = time === null ? null : Math.round(time * 60)
+    if (minutes.trim() && (!seconds || seconds > MOST_MINUTES * 60)) return 'recipe.badTimer' satisfies TextKey
+    timed.push({ instruction, timer_seconds: seconds })
+  }
   return {
     p_title: text('title'),
     p_time_minutes: time,
@@ -117,7 +131,7 @@ export function readRecipe(values: FormData, ingredients: IngredientInput[], ste
     p_source_url: link?.url ?? null,
     p_source_platform: link?.platform ?? null,
     p_ingredients: rows,
-    p_steps: steps.filter((step) => step.instruction.trim()),
+    p_steps: timed,
   }
 }
 

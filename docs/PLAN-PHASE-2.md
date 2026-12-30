@@ -27,6 +27,7 @@ Not in this phase: scanning receipts, and sharing videos from Instagram or YouTu
 - Expired items don't count.
 - Each recipe says "All in stock", or what is missing or not enough.
 - "To taste" ingredients, such as salt, are never counted as missing.
+- Plain water always counts as being at home. Rose water and similar do not.
 - Grams and kilograms convert to each other. So do ml, liters, cups (240 ml, as in your design), tablespoons (15 ml) and teaspoons (5 ml). Cups never convert to grams. If the units can't be compared, the app says "check the amount".
 
 ## Photos

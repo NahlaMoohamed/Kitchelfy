@@ -4,6 +4,7 @@ import { useHousehold } from '../household.tsx'
 import type { TextKey } from '../i18n/en.ts'
 import { listProducts } from '../lib/pantry.ts'
 import {
+  minutesOf,
   RECIPE_UNITS,
   readRecipe,
   savePhoto,
@@ -22,7 +23,7 @@ import { PhotoField, type Photo } from './PhotoField.tsx'
 let lastKey = 0
 const keyed = <T,>(row: T) => ({ ...row, key: ++lastKey })
 const emptyIngredient: IngredientInput = { name: '', quantity: '', unit: 'g' }
-const emptyStep: StepInput = { instruction: '', timer_seconds: null }
+const emptyStep: StepInput = { instruction: '', minutes: '' }
 
 /** A list of rows that can be changed, added, removed and moved. */
 function useRows<T extends object>(first: T[]) {
@@ -56,7 +57,10 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
     ],
   )
   const steps = useRows<StepInput>(
-    recipe?.steps.map(({ instruction, timer_seconds }) => ({ instruction, timer_seconds })) ?? [emptyStep, emptyStep],
+    recipe?.steps.map(({ instruction, timer_seconds }) => ({
+      instruction,
+      minutes: timer_seconds ? String(minutesOf(timer_seconds)) : '',
+    })) ?? [emptyStep, emptyStep],
   )
 
   async function save(values: FormData): Promise<TextKey | null> {
@@ -161,24 +165,35 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
               value={row.instruction}
               onChange={(event) => steps.change(row.key, { instruction: event.target.value })}
             />
-            <div className="icons">
-              <RowButton
-                label={t('recipe.moveUp', { number })}
-                icon="M12 19V5m-6 6 6-6 6 6"
-                disabled={index === 0}
-                onClick={() => steps.moveUp(index)}
+            <div className="row">
+              <input
+                className="minutes"
+                aria-label={t('recipe.timerFor', { number })}
+                placeholder={t('recipe.timer')}
+                inputMode="decimal"
+                autoComplete="off"
+                value={row.minutes}
+                onChange={(event) => steps.change(row.key, { minutes: event.target.value })}
               />
-              <RowButton
-                label={t('recipe.moveDown', { number })}
-                icon="M12 5v14m-6-6 6 6 6-6"
-                disabled={index === steps.rows.length - 1}
-                onClick={() => steps.moveUp(index + 1)}
-              />
-              <RowButton
-                label={t('recipe.removeStep', { number })}
-                icon="M6 6l12 12M18 6 6 18"
-                onClick={() => steps.remove(row.key)}
-              />
+              <div className="icons">
+                <RowButton
+                  label={t('recipe.moveUp', { number })}
+                  icon="M12 19V5m-6 6 6-6 6 6"
+                  disabled={index === 0}
+                  onClick={() => steps.moveUp(index)}
+                />
+                <RowButton
+                  label={t('recipe.moveDown', { number })}
+                  icon="M12 5v14m-6-6 6 6 6-6"
+                  disabled={index === steps.rows.length - 1}
+                  onClick={() => steps.moveUp(index + 1)}
+                />
+                <RowButton
+                  label={t('recipe.removeStep', { number })}
+                  icon="M6 6l12 12M18 6 6 18"
+                  onClick={() => steps.remove(row.key)}
+                />
+              </div>
             </div>
           </div>
         )

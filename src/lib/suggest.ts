@@ -23,6 +23,21 @@ export function convert(quantity: number, from: RecipeUnit, to: RecipeUnit): num
 type Ingredient = Pick<Recipe['ingredients'][number], 'name' | 'quantity' | 'unit'>
 export type Stock = 'enough' | 'short' | 'missing' | 'check'
 
+const words = (name: string) => searchable(name).split(/[^\p{L}\p{M}]+/u).filter(Boolean)
+const WATER = new Set(words('water ماء الماء مياه المياه موية مويه'))
+const KIND_OF_WATER = new Set(
+  words(
+    `hot warm lukewarm cold cool iced boiling boiled tap drinking plain fresh filtered room temperature
+    ساخن ساخنة حار حارة دافئ دافئة فاتر فاترة بارد باردة مثلج مثلجة مغلي مغلية عادي عادية نقي نقية للشرب`,
+  ),
+)
+
+/** Plain water is always at home, so nobody has to add it. Rose water and the like are not plain water. */
+function isWater({ name }: Ingredient): boolean {
+  const all = words(name)
+  return all.some((word) => WATER.has(word)) && all.every((word) => WATER.has(word) || KIND_OF_WATER.has(word))
+}
+
 /** Items that can still be used and have the same name as the ingredient. */
 function sameName(ingredient: Ingredient, items: Item[], day: string): Item[] {
   const name = searchable(ingredient.name)
@@ -31,11 +46,17 @@ function sameName(ingredient: Ingredient, items: Item[], day: string): Item[] {
   )
 }
 
+/** Everything at home that the recipe uses. */
+export function itemsFor(ingredients: Ingredient[], items: Item[], day = today()): Item[] {
+  const used = new Set(ingredients.flatMap((ingredient) => sameName(ingredient, items, day)))
+  return items.filter((item) => used.has(item))
+}
+
 /** Whether there is enough at home. "check" means the units can't be compared. */
 export function stockOf(ingredient: Ingredient, items: Item[], day = today()): Stock {
   const { quantity, unit } = ingredient
   // Things like salt are never reported as missing.
-  if (unit === 'to_taste' || quantity === null) return 'enough'
+  if (unit === 'to_taste' || quantity === null || isWater(ingredient)) return 'enough'
   const found = sameName(ingredient, items, day)
   if (found.length === 0) return 'missing'
   const amounts = found.map((item) => convert(item.quantity, item.unit, unit))
@@ -62,7 +83,8 @@ export function matchRecipe(ingredients: Ingredient[], items: Item[], day = toda
   for (const ingredient of ingredients) {
     for (const item of sameName(ingredient, items, day))
       if (freshness(item.expiry_date, day) === 'soon') expiring.add(item.id)
-    if (ingredient.unit === 'to_taste') continue
+    // Water alone is no reason to suggest a recipe.
+    if (ingredient.unit === 'to_taste' || isWater(ingredient)) continue
     measured += 1
     const stock = stockOf(ingredient, items, day)
     if (stock !== 'enough') match[stock].push(ingredient.name)
