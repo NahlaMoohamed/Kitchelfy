@@ -8,6 +8,7 @@ import { isConfigured } from './lib/supabase.ts'
 import { Account } from './screens/Account.tsx'
 import { ChoosePassword, ForgotPassword, Login, SignUp } from './screens/Auth.tsx'
 import { AddItem } from './screens/AddItem.tsx'
+import { EditItem } from './screens/EditItem.tsx'
 import { Home } from './screens/Home.tsx'
 import { Locations } from './screens/Locations.tsx'
 import { Pantry } from './screens/Pantry.tsx'
@@ -91,6 +92,7 @@ function SignedIn() {
               <Route path="/" element={<Home />} />
               <Route path="/pantry" element={<Pantry />} />
               <Route path="/add" element={<AddItem />} />
+              <Route path="/items/:id" element={<EditItem />} />
               <Route path="/locations" element={<Locations />} />
               <Route path="/join" element={<AlreadyIn />} />
               <Route path="*" element={<Navigate to="/" replace />} />

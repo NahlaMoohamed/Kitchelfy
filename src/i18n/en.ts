@@ -157,6 +157,21 @@ export const en = {
   'category.other': 'Other',
   'error.emailSender': 'The email could not be sent. The app\'s email sender settings in Supabase need checking.',
   'error.settings': 'The app cannot reach its database. Its Supabase settings need checking.',
+  'pantry.search': 'Search',
+  'pantry.filter': 'Filter by location',
+  'pantry.all': 'All',
+  'pantry.noMatch': 'Nothing matches.',
+  'item.edit': 'Edit item',
+  'item.editNamed': 'Edit {name}',
+  'item.saveChanges': 'Save changes',
+  'item.used': 'Mark {name} as used up',
+  'item.wasted': 'Mark {name} as thrown away',
+  'item.usedDone': '{name}: used up.',
+  'item.wastedDone': '{name}: thrown away.',
+  'item.undo': 'Undo',
+  'item.quantityHelp': 'Change this when you use part of it. The purchase keeps its first amount.',
+  'item.delete': 'Delete, added by mistake',
+  'item.deleteAsk': 'This removes {name} and its price from your records. If you used it or threw it away, go back and mark that instead.',
 }
 
 export type TextKey = keyof typeof en

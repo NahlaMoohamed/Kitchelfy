@@ -72,7 +72,7 @@ If the integration doesn't work, tell Claude before pasting the migration into t
 
 1. Open [`supabase/tests/household_isolation.sql`](../supabase/tests/household_isolation.sql) on GitHub and press the copy button.
 2. In Supabase, open **SQL Editor**, start a new query, paste, and press **Run**. If Supabase warns about destructive statements, that is expected: they only act on the test's own data.
-3. The first row should say `ALL PASSED`, `125 of 125 checks passed`. Any failures are listed next.
+3. The first row should say `ALL PASSED`. Any failures are listed next.
 
 The test makes two pretend households and has one attack the other in every table. It then undoes everything, and the last check confirms that no test data is left. Run it again after every migration.
 
