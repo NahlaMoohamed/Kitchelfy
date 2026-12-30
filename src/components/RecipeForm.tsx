@@ -96,6 +96,10 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
         <Field label="recipe.servings" name="servings" inputMode="numeric" autoComplete="off" defaultValue={recipe?.servings ?? ''} />
       </div>
       <Field label="recipe.link" name="link" inputMode="url" dir="ltr" autoComplete="off" defaultValue={recipe?.source_url ?? ''} />
+      <label className="check">
+        <input type="checkbox" name="cake" defaultChecked={recipe?.is_cake} />
+        {t('recipe.isCake')}
+      </label>
 
       <h2>{t('recipe.ingredients')}</h2>
       <datalist id="products">

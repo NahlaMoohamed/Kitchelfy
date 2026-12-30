@@ -246,4 +246,8 @@ export const ar: Record<TextKey, string> = {
   'recipe.timer': 'مؤقت بالدقائق',
   'recipe.timerFor': 'مؤقت الخطوة {number} بالدقائق',
   'recipe.badTimer': 'أدخل كل مؤقت بالدقائق، مثل 10، أو اتركه فارغًا.',
+  'home.cakes': 'كعكة لعيد ميلادك',
+  'recipe.isCake': 'هذه كعكة. اقترحها في أعياد الميلاد.',
+  'cake.save': 'احفظها في وصفاتنا',
+  'cake.saveHint': 'بعد حفظها يمكنك تعديلها وطبخها خطوة بخطوة.',
 }

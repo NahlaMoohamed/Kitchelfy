@@ -760,3 +760,17 @@ details[open] summary {
   text-decoration: underline;
   cursor: pointer;
 }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}

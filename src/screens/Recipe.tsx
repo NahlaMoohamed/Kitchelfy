@@ -3,12 +3,12 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { BackLink } from '../components/BackLink.tsx'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { FavoriteButton } from '../components/FavoriteButton.tsx'
-import { Ingredients } from '../components/Ingredients.tsx'
+import { RecipeContent, RecipeFacts } from '../components/RecipeContent.tsx'
 import { RecipeForm } from '../components/RecipeForm.tsx'
 import type { TextKey } from '../i18n/en.ts'
 import { listItems } from '../lib/pantry.ts'
 import { usePhotoLink } from '../lib/photos.ts'
-import { deleteRecipe, minutesOf, type Recipe as RecipeDetails } from '../lib/recipes.ts'
+import { deleteRecipe, type Recipe as RecipeDetails } from '../lib/recipes.ts'
 import { useList } from '../lib/useList.ts'
 import { useRecipe } from '../lib/useRecipe.tsx'
 import { useSettings } from '../settings.tsx'
@@ -38,7 +38,7 @@ export function Recipe() {
             </p>
           )}
           {recipe.photo_path && <div className="photo">{photo && <img src={photo} alt={recipe.title} />}</div>}
-          <About recipe={recipe} />
+          <RecipeFacts recipe={recipe} />
           {recipe.steps.length > 0 && (
             <Link to={`/recipes/${id}/cook`} className="primary">
               {t('cook.start')}
@@ -49,41 +49,12 @@ export function Recipe() {
               {t(`recipe.watch.${recipe.source_platform ?? 'other'}`)}
             </a>
           )}
-          {recipe.ingredients.length > 0 && (
-            <section className="card">
-              <h2>{t('recipe.ingredients')}</h2>
-              <Ingredients ingredients={recipe.ingredients} items={items} />
-            </section>
-          )}
-          {recipe.steps.length > 0 && (
-            <>
-              <h2>{t('recipe.steps')}</h2>
-              <ol className="steps">
-                {recipe.steps.map((step) => (
-                  <li className="card" key={step.id} dir="auto">
-                    {step.instruction}
-                    {step.timer_seconds && (
-                      <small>{t('recipe.minutes', { number: String(minutesOf(step.timer_seconds)) })}</small>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
+          <RecipeContent recipe={recipe} items={items} />
           <Link to={`/recipes/${id}/edit`}>{t('recipe.edit')}</Link>
         </>
       )}
     </>
   )
-}
-
-function About({ recipe }: { recipe: RecipeDetails }) {
-  const { t } = useSettings()
-  const parts = [
-    recipe.time_minutes && t('recipe.minutes', { number: String(recipe.time_minutes) }),
-    recipe.servings && t('recipe.serves', { number: String(recipe.servings) }),
-  ].filter(Boolean)
-  return parts.length > 0 && <p className="muted">{parts.join(' · ')}</p>
 }
 
 export function NewRecipe() {
