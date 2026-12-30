@@ -18,6 +18,7 @@ import { EditRecipe, NewRecipe, Recipe } from './screens/Recipe.tsx'
 import { Recipes } from './screens/Recipes.tsx'
 import { AlreadyIn, Welcome } from './screens/Welcome.tsx'
 import { SessionProvider, useSession } from './session.tsx'
+import { Spending } from './screens/Spending.tsx'
 import { SettingsProvider, useSettings } from './settings.tsx'
 import { TimerBar, TimersProvider } from './timers.tsx'
 
@@ -105,6 +106,7 @@ function SignedIn() {
               <Route path="/recipes/:id/edit" element={<EditRecipe />} />
               <Route path="/recipes/:id/cook" element={<Cook />} />
               <Route path="/cakes/:id" element={<Cake />} />
+              <Route path="/spending" element={<Spending />} />
               <Route path="/locations" element={<Locations />} />
               <Route path="/join" element={<AlreadyIn />} />
               <Route path="*" element={<Navigate to="/" replace />} />

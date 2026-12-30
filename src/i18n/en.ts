@@ -248,6 +248,15 @@ export const en = {
   'recipe.isCake': 'This is a cake. Suggest it on birthdays.',
   'cake.save': 'Save to our recipes',
   'cake.saveHint': 'Once it is saved, you can change it and cook it step by step.',
+  'nav.spending': 'Spending',
+  'home.spent': 'Spent this month',
+  'spending.earlier': 'Earlier month',
+  'spending.later': 'Later month',
+  'spending.total': 'Total',
+  'spending.byStore': 'By store',
+  'spending.noStore': 'No store',
+  'spending.unpriced': 'Not counted, because they have no price: {number}',
+  'spending.none': 'Nothing was bought this month.',
 }
 
 export type TextKey = keyof typeof en

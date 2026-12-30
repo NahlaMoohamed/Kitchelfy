@@ -4,13 +4,16 @@ import { RecipeList } from '../components/RecipeList.tsx'
 import type { TextKey } from '../i18n/en.ts'
 import { isBirthday } from '../lib/birthday.ts'
 import { builtInCakes } from '../lib/cakes.ts'
-import { freshness } from '../lib/expiry.ts'
+import { freshness, today } from '../lib/expiry.ts'
 import { listItems } from '../lib/pantry.ts'
 import { listRecipes } from '../lib/recipes.ts'
+import { listPurchases, money, sumUp } from '../lib/spending.ts'
 import { suggest, suggestCakes } from '../lib/suggest.ts'
 import { useList } from '../lib/useList.ts'
 import { useSession } from '../session.tsx'
 import { useSettings } from '../settings.tsx'
+
+const listThisMonth = () => listPurchases(today().slice(0, 7))
 
 function greeting(hour: number): TextKey {
   if (hour >= 4 && hour < 12) return 'home.morning'
@@ -18,14 +21,15 @@ function greeting(hour: number): TextKey {
 }
 
 export function Home() {
-  const { t, language } = useSettings()
+  const { t, language, locale } = useSettings()
   const { profile, birthday } = useSession()
   const celebrate = Boolean(birthday && isBirthday(birthday))
   const hello = t(celebrate ? 'home.birthday' : greeting(new Date().getHours()))
   const { rows: items, error, reload } = useList(listItems)
   // Expired items stay here too, until someone marks them used or thrown away.
   const soon = items?.filter((item) => freshness(item.expiry_date) !== 'fine')
-  // An extra: if it can't load, Home simply leaves it out.
+  // Extras: if one can't load, Home simply leaves it out.
+  const { rows: purchases } = useList(listThisMonth)
   const { rows: recipes, reload: reloadRecipes } = useList(listRecipes)
   const tonight = items && recipes && suggest(celebrate ? recipes.filter((recipe) => !recipe.is_cake) : recipes, items).slice(0, 1)
   const cakes = celebrate && items && recipes && suggestCakes(recipes, builtInCakes(language), items)
@@ -59,6 +63,12 @@ export function Home() {
           <h2>{t('home.cookTonight')}</h2>
           <RecipeList recipes={tonight} items={items} reload={reloadRecipes} />
         </>
+      )}
+      {purchases && (
+        <Link to="/spending" className="card row spent">
+          {t('home.spent')}
+          <span className="sum">{money(sumUp(purchases).total, locale)}</span>
+        </Link>
       )}
     </>
   )
